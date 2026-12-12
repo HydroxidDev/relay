@@ -1,721 +1,935 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr" data-bs-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RELAY — Project Guide</title>
+<title>RELAY — Guide du projet</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d1117; --bg2: #161b22; --bg3: #21262d;
-    --border: #30363d; --text: #e6edf3; --muted: #7d8590;
-    --accent: #58a6ff; --accent2: #3fb950; --warn: #f85149;
-    --purple: #bc8cff; --orange: #d29922;
-    --radius: 8px; --font: 'Segoe UI', system-ui, sans-serif;
+    --accent: #4f46e5;
+    --accent-soft: rgba(79,70,229,.12);
   }
-  @media (prefers-color-scheme: light) {
-    :root { --bg:#f6f8fa; --bg2:#ffffff; --bg3:#f0f2f5; --border:#d0d7de; --text:#1f2328; --muted:#57606a; }
+  body { font-family: system-ui, sans-serif; }
+
+  /* Sidebar */
+  #sidebar {
+    width: 280px; min-width: 280px;
+    height: 100vh; overflow-y: auto;
+    position: sticky; top: 0;
+    border-right: 1px solid var(--bs-border-color);
+    padding: 1rem 0;
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .sidebar-section { font-size: .68rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--bs-secondary-color);
+    padding: .5rem 1rem .2rem; }
+  .file-btn {
+    display: flex; align-items: center; gap: .5rem;
+    width: 100%; text-align: left; border: none; background: none;
+    padding: .35rem 1rem; font-size: .88rem; color: var(--bs-body-color);
+    border-left: 3px solid transparent; cursor: pointer;
+    transition: background .1s;
+  }
+  .file-btn:hover { background: var(--bs-tertiary-bg); }
+  .file-btn.active {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .file-btn i { font-size: .95rem; flex-shrink: 0; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
-
-  /* Layout */
-  .shell { display: flex; min-height: 100vh; }
-  nav.sidebar { width: 260px; min-height: 100vh; background: var(--bg2); border-right: 1px solid var(--border); padding: 1rem 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0; }
-  nav.sidebar h2 { font-size: 1rem; color: var(--accent); padding: .5rem 1rem; letter-spacing: .05em; text-transform: uppercase; font-weight: 700; }
-  nav.sidebar a { display: block; padding: .4rem 1rem; color: var(--muted); text-decoration: none; font-size: .875rem; border-left: 2px solid transparent; transition: color .15s, border-color .15s; }
-  nav.sidebar a:hover, nav.sidebar a.active { color: var(--text); border-color: var(--accent); }
-  nav.sidebar .nav-group { margin: .25rem 0; }
-  nav.sidebar .nav-sub a { padding-left: 1.75rem; font-size: .825rem; }
-  main { flex: 1; max-width: 900px; margin: 0 auto; padding: 2rem; }
-
-  /* Typography */
-  h1 { font-size: 2rem; color: var(--accent); margin-bottom: .5rem; }
-  h2 { font-size: 1.4rem; color: var(--accent); margin: 2rem 0 .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
-  h3 { font-size: 1.1rem; color: var(--purple); margin: 1.5rem 0 .5rem; }
-  h4 { font-size: .95rem; color: var(--accent2); margin: 1rem 0 .4rem; }
-  p { margin: .5rem 0; color: var(--text); }
-  a { color: var(--accent); }
-  ul, ol { margin: .5rem 0 .5rem 1.5rem; }
-  li { margin: .2rem 0; }
-  code { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: .1em .4em; font-family: 'Consolas', monospace; font-size: .875em; color: var(--orange); }
-  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; overflow-x: auto; margin: .75rem 0; }
-  pre code { background: none; border: none; padding: 0; color: var(--text); }
+  /* Content panel */
+  #content { flex: 1; padding: 2rem; max-width: 860px; overflow-y: auto; }
+  #content h2 { color: var(--accent); font-size: 1.5rem; margin-bottom: .3rem; }
+  #content h3 { font-size: 1.1rem; margin-top: 1.8rem; margin-bottom: .5rem; }
+  .file-tag {
+    font-family: monospace; background: var(--bs-tertiary-bg);
+    padding: .15rem .5rem; border-radius: .3rem; font-size: .9rem;
+  }
+  pre { background: var(--bs-tertiary-bg); padding: 1rem; border-radius: .5rem;
+    font-size: .82rem; overflow-x: auto; }
+  code { font-family: 'Consolas', monospace; font-size: .85rem; }
+  .badge-role { font-size: .7rem; }
+  table { font-size: .88rem; }
+  .toc-link { cursor: pointer; color: var(--accent); text-decoration: none; }
+  .toc-link:hover { text-decoration: underline; }
 
   /* Cards */
-  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin: .75rem 0; }
-  .card.warn { border-color: var(--warn); }
-  .card.ok { border-color: var(--accent2); }
-  .card.info { border-color: var(--accent); }
+  .info-card { border-left: 4px solid var(--accent); padding: 1rem 1.2rem;
+    background: var(--accent-soft); border-radius: 0 .5rem .5rem 0; margin: 1rem 0; }
 
-  /* Badges */
-  .badge { display: inline-block; padding: .15em .5em; border-radius: 12px; font-size: .75rem; font-weight: 600; }
-  .badge.controller { background: #0d4a8a; color: #58a6ff; }
-  .badge.model { background: #0d4a2a; color: #3fb950; }
-  .badge.view { background: #4a2a0d; color: #d29922; }
-  .badge.route { background: #2a0d4a; color: #bc8cff; }
-  .badge.config { background: #3d2a00; color: #e3b341; }
-  .badge.migration { background: #1a1a3a; color: #79c0ff; }
-  .badge.service { background: #3a1a2a; color: #f778ba; }
-  .badge.middleware { background: #1a3a2a; color: #56d364; }
+  /* Nav */
+  .top-nav { height: 52px; background: var(--accent); position: sticky; top: 0; z-index: 100; }
+  .top-nav a { color: rgba(255,255,255,.85); text-decoration: none; font-size: .88rem; }
+  .top-nav a:hover { color: #fff; }
 
-  /* File explorer */
-  #explorer { font-family: 'Consolas', monospace; font-size: .85rem; }
-  .tree-search { width: 100%; padding: .5rem .75rem; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: .9rem; margin-bottom: 1rem; }
-  .tree-search:focus { outline: none; border-color: var(--accent); }
-  .tree-node { margin: 0; }
-  .tree-folder > .tree-label { cursor: pointer; color: var(--accent); display: flex; align-items: center; gap: .4rem; padding: .2rem .4rem; border-radius: 4px; user-select: none; }
-  .tree-folder > .tree-label:hover { background: var(--bg3); }
-  .tree-folder > .tree-label::before { content: '▶'; font-size: .6rem; transition: transform .15s; }
-  .tree-folder.open > .tree-label::before { transform: rotate(90deg); }
-  .tree-children { display: none; padding-left: 1.25rem; border-left: 1px solid var(--border); margin-left: .6rem; }
-  .tree-folder.open > .tree-children { display: block; }
-  .tree-file { padding: .15rem .4rem; display: flex; align-items: center; gap: .4rem; cursor: pointer; border-radius: 4px; }
-  .tree-file:hover { background: var(--bg3); }
-  .tree-file .filename { color: var(--text); }
-  .tree-file .filename:hover { color: var(--accent); text-decoration: underline; }
-  #file-detail { margin-top: 1rem; display: none; }
-  #file-detail.visible { display: block; animation: fadeIn .2s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
-
-  /* Flow steps */
-  .flow { counter-reset: step; }
-  .flow-step { counter-increment: step; display: flex; gap: 1rem; margin: .5rem 0; }
-  .flow-step::before { content: counter(step); background: var(--accent); color: #000; min-width: 1.5rem; height: 1.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; flex-shrink: 0; margin-top: .2rem; }
-
-  /* Table */
-  table { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: .875rem; }
-  th { background: var(--bg3); color: var(--muted); text-align: left; padding: .5rem .75rem; border-bottom: 2px solid var(--border); font-weight: 600; }
-  td { padding: .4rem .75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-  tr:last-child td { border-bottom: none; }
-
-  /* Hero */
-  .hero { text-align: center; padding: 3rem 1rem; }
-  .hero h1 { font-size: 3rem; }
-  .hero p { font-size: 1.1rem; color: var(--muted); margin-top: .5rem; }
-
-  /* Responsive */
-  @media (max-width: 700px) {
-    .shell { flex-direction: column; }
-    nav.sidebar { width: 100%; height: auto; min-height: unset; position: static; border-right: none; border-bottom: 1px solid var(--border); }
-  }
+  /* Welcome screen */
+  #welcome { display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 60vh; text-align: center; }
+  #welcome i { font-size: 4rem; color: var(--accent); }
 </style>
 </head>
 <body>
-<div class="shell">
 
-<!-- Sidebar -->
-<nav class="sidebar">
-  <h2>RELAY Guide</h2>
-  <div class="nav-group"><a href="#overview">Overview</a></div>
-  <div class="nav-group"><a href="#stack">Technology Stack</a></div>
-  <div class="nav-group"><a href="#setup">Setup & Install</a></div>
-  <div class="nav-group"><a href="#structure">Project Structure</a></div>
-  <div class="nav-group"><a href="#explorer">File Explorer</a></div>
-  <div class="nav-group"><a href="#flow">Request Flow</a></div>
-  <div class="nav-group">
-    <a href="#features">Features</a>
-    <div class="nav-sub">
-      <a href="#feat-auth">Registration & Login</a>
-      <a href="#feat-chat">Messaging</a>
-      <a href="#feat-friends">Friends</a>
-      <a href="#feat-nova">NOVA AI Bot</a>
-      <a href="#feat-admin">Admin Panel</a>
-    </div>
+<!-- Top nav -->
+<nav class="top-nav d-flex align-items-center px-3 gap-3">
+  <i class="bi bi-chat-dots-fill text-white fs-5"></i>
+  <span class="text-white fw-bold me-3">RELAY</span>
+  <a href="#" onclick="show('welcome')">Accueil</a>
+  <a href="#" onclick="show('overview')">Vue d'ensemble</a>
+  <a href="#" onclick="show('install')">Installation</a>
+  <a href="#" onclick="show('oop')">Classes PHP</a>
+  <a href="#" onclick="show('flow')">Flux</a>
+  <a href="#" onclick="show('defense')">Soutenance</a>
+  <div class="ms-auto">
+    <button class="btn btn-sm btn-outline-light" onclick="toggleTheme()">
+      <i class="bi bi-sun-fill" id="theme-icon"></i>
+    </button>
   </div>
-  <div class="nav-group"><a href="#merise">MERISE Diagrams</a></div>
-  <div class="nav-group"><a href="#deployment">Deployment</a></div>
-  <div class="nav-group"><a href="#defense">Oral Defense</a></div>
 </nav>
 
-<!-- Main content -->
-<main>
+<div class="d-flex" style="min-height: calc(100vh - 52px);">
 
-<div class="hero">
-  <h1>⚡ RELAY</h1>
-  <p>A real-time chat application — school project guide</p>
+<!-- ── SIDEBAR ── -->
+<div id="sidebar">
+  <div class="sidebar-section">Configuration</div>
+  <button class="file-btn" onclick="show('config_php')"><i class="bi bi-gear-fill text-warning"></i> config.php</button>
+  <button class="file-btn" onclick="show('config_example')"><i class="bi bi-gear text-secondary"></i> config.example.php</button>
+  <button class="file-btn" onclick="show('db_php')"><i class="bi bi-database-fill text-info"></i> db.php</button>
+  <button class="file-btn" onclick="show('database_sql')"><i class="bi bi-table text-success"></i> database.sql</button>
+
+  <div class="sidebar-section mt-2">OOP & Utilitaires</div>
+  <button class="file-btn" onclick="show('classes_php')"><i class="bi bi-boxes text-primary"></i> classes.php</button>
+  <button class="file-btn" onclick="show('functions_php')"><i class="bi bi-tools text-warning"></i> functions.php</button>
+  <button class="file-btn" onclick="show('navbar_php')"><i class="bi bi-list-ul text-secondary"></i> navbar.php</button>
+  <button class="file-btn" onclick="show('translations_php')"><i class="bi bi-translate text-info"></i> translations.php</button>
+
+  <div class="sidebar-section mt-2">Authentification</div>
+  <button class="file-btn" onclick="show('register_php')"><i class="bi bi-person-plus text-success"></i> register.php</button>
+  <button class="file-btn" onclick="show('login_php')"><i class="bi bi-box-arrow-in-right text-primary"></i> login.php</button>
+  <button class="file-btn" onclick="show('logout_php')"><i class="bi bi-box-arrow-right text-danger"></i> logout.php</button>
+
+  <div class="sidebar-section mt-2">Pages principales</div>
+  <button class="file-btn" onclick="show('index_php')"><i class="bi bi-house-fill text-secondary"></i> index.php</button>
+  <button class="file-btn" onclick="show('chat_php')"><i class="bi bi-chat-left-dots-fill text-primary"></i> chat.php</button>
+  <button class="file-btn" onclick="show('conversation_php')"><i class="bi bi-chat-fill text-success"></i> conversation.php</button>
+  <button class="file-btn" onclick="show('settings_php')"><i class="bi bi-gear-fill text-secondary"></i> settings.php</button>
+
+  <div class="sidebar-section mt-2">Messagerie</div>
+  <button class="file-btn" onclick="show('send_message_php')"><i class="bi bi-send-fill text-primary"></i> send_message.php</button>
+  <button class="file-btn" onclick="show('poll_messages_php')"><i class="bi bi-arrow-repeat text-info"></i> poll_messages.php</button>
+  <button class="file-btn" onclick="show('create_group_php')"><i class="bi bi-people-fill text-warning"></i> create_group.php</button>
+
+  <div class="sidebar-section mt-2">Fonctionnalités</div>
+  <button class="file-btn" onclick="show('friends_php')"><i class="bi bi-person-heart text-danger"></i> friends.php</button>
+  <button class="file-btn" onclick="show('nova_php')"><i class="bi bi-stars text-warning"></i> nova.php</button>
+  <button class="file-btn" onclick="show('giphy_php')"><i class="bi bi-image-fill text-success"></i> giphy.php</button>
+  <button class="file-btn" onclick="show('admin_php')"><i class="bi bi-shield-check text-danger"></i> admin.php</button>
+  <button class="file-btn" onclick="show('download_php')"><i class="bi bi-download text-secondary"></i> download.php</button>
+
+  <div class="sidebar-section mt-2">Assets & Système</div>
+  <button class="file-btn" onclick="show('style_css')"><i class="bi bi-palette-fill text-primary"></i> assets/style.css</button>
+  <button class="file-btn" onclick="show('app_js')"><i class="bi bi-lightning-fill text-warning"></i> assets/app.js</button>
+  <button class="file-btn" onclick="show('htaccess')"><i class="bi bi-lock-fill text-danger"></i> .htaccess</button>
+  <button class="file-btn" onclick="show('gitignore')"><i class="bi bi-eye-slash-fill text-secondary"></i> .gitignore</button>
+
+  <div class="sidebar-section mt-2">Documentation</div>
+  <button class="file-btn" onclick="show('merise')"><i class="bi bi-diagram-3-fill text-info"></i> docs/MERISE.md</button>
+  <button class="file-btn" onclick="show('file_guide')"><i class="bi bi-file-text-fill text-secondary"></i> docs/FILE_GUIDE.md</button>
 </div>
 
-<!-- ═══════════════════════════════════════════ OVERVIEW -->
-<section id="overview">
-<h2>What is RELAY?</h2>
-<p>RELAY is a web-based instant messaging application. Users can register, log in, start private or group conversations, send text messages, GIFs, and uploaded images or videos. Messages appear in near-real-time (every 2 seconds) without reloading the page. There is also an AI assistant called NOVA powered by OpenRouter, a friend request system, and an admin panel.</p>
+<!-- ── CONTENT ── -->
+<div id="content">
 
-<div class="card info">
-  <strong>This is a school project</strong> built with PHP/Laravel for a 3IIR course. The goal is to demonstrate PHP OOP, database design, MVC architecture, authentication, and basic real-time communication.
+<!-- WELCOME -->
+<div id="pane-welcome">
+  <div id="welcome">
+    <i class="bi bi-chat-dots-fill mb-3"></i>
+    <h1 class="fw-bold mb-1">Guide du projet RELAY</h1>
+    <p class="text-muted mb-4" style="max-width:500px;">
+      Application de messagerie instantanée en <strong>PHP natif orienté objet</strong>.<br>
+      Choisissez un fichier dans la colonne de gauche pour voir son explication.
+    </p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <button class="btn btn-primary" onclick="show('overview')"><i class="bi bi-grid me-2"></i>Vue d'ensemble</button>
+      <button class="btn btn-outline-secondary" onclick="show('install')"><i class="bi bi-download me-2"></i>Installation</button>
+      <button class="btn btn-outline-secondary" onclick="show('oop')"><i class="bi bi-boxes me-2"></i>Classes PHP</button>
+      <button class="btn btn-outline-secondary" onclick="show('flow')"><i class="bi bi-arrow-right-circle me-2"></i>Flux des requêtes</button>
+      <button class="btn btn-outline-secondary" onclick="show('defense')"><i class="bi bi-patch-question me-2"></i>Questions soutenance</button>
+    </div>
+  </div>
 </div>
 
-<h3>Main Features</h3>
-<ul>
-  <li>Register / Login / Logout with password hashing</li>
-  <li>Private and group conversations</li>
-  <li>Text messages, GIFs (via GIPHY API), image/video file uploads</li>
-  <li>Near-real-time message updates (JavaScript polling every 2 seconds)</li>
-  <li>NOVA AI chatbot (OpenRouter API, 10 messages per user)</li>
-  <li>Friend requests (send, accept, decline, remove)</li>
-  <li>Admin panel (user list, role management, delete users)</li>
-  <li>Dark mode / light mode toggle saved to localStorage</li>
-  <li>English / French / Arabic language switcher</li>
-</ul>
-</section>
+<!-- OVERVIEW -->
+<div id="pane-overview" class="d-none">
+  <h2><i class="bi bi-grid me-2"></i>Vue d'ensemble de RELAY</h2>
+  <p class="text-muted">Application de messagerie instantanée PHP — sans framework.</p>
 
-<!-- ═══════════════════════════════════════════ STACK -->
-<section id="stack">
-<h2>Technology Stack</h2>
-<table>
-  <tr><th>Technology</th><th>What it does in RELAY</th></tr>
-  <tr><td><strong>PHP 8.2</strong></td><td>Server-side language. All logic runs in PHP.</td></tr>
-  <tr><td><strong>Laravel 12</strong></td><td>PHP framework. Handles routing, authentication, database queries, and Blade templates.</td></tr>
-  <tr><td><strong>MySQL / MariaDB</strong></td><td>Stores users, conversations, messages, friend requests.</td></tr>
-  <tr><td><strong>Bootstrap 5 (CDN)</strong></td><td>CSS framework. All layout and components. No npm build step needed.</td></tr>
-  <tr><td><strong>Bootstrap Icons (CDN)</strong></td><td>Icons used in buttons and navigation.</td></tr>
-  <tr><td><strong>Vanilla JavaScript</strong></td><td>Polling for new messages, dark mode toggle, file preview, GIF search.</td></tr>
-  <tr><td><strong>Blade</strong></td><td>Laravel's template engine. HTML files with <code>{{ }}</code> and <code>@if</code> syntax.</td></tr>
-  <tr><td><strong>GIPHY API</strong></td><td>GIF search. Called through Laravel so the API key never reaches the browser.</td></tr>
-  <tr><td><strong>OpenRouter API</strong></td><td>AI backend for NOVA chatbot. Uses the <code>liquid/lfm-3-1.7b:free</code> model.</td></tr>
-</table>
+  <div class="info-card mb-4">
+    <strong>Principe fondamental :</strong> RELAY est une application PHP <em>plate</em>.
+    Toute la logique est dans des fichiers PHP à la racine du projet.
+    Pas de dossiers imbriqués complexes, pas de routing automatique, pas de magie cachée.
+    Chaque URL correspond directement à un fichier PHP.
+  </div>
 
-<div class="card">
-  <strong>Why no npm / Vite / Tailwind?</strong><br>
-  To keep the project simple. Bootstrap is loaded from a CDN link in the HTML. There is no build step, no <code>node_modules</code>, no compilation needed.
-</div>
-</section>
+  <h3>Technologies</h3>
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6"><div class="card p-3"><i class="bi bi-filetype-php text-primary fs-4 d-block mb-1"></i><strong>PHP 8.2+</strong><br><small class="text-muted">Logique serveur, classes OOP, sessions</small></div></div>
+    <div class="col-sm-6"><div class="card p-3"><i class="bi bi-database text-success fs-4 d-block mb-1"></i><strong>MySQL</strong><br><small class="text-muted">Base de données relationnelle (5 tables)</small></div></div>
+    <div class="col-sm-6"><div class="card p-3"><i class="bi bi-bootstrap text-purple fs-4 d-block mb-1"></i><strong>Bootstrap 5 (CDN)</strong><br><small class="text-muted">Interface responsive, thème sombre/clair</small></div></div>
+    <div class="col-sm-6"><div class="card p-3"><i class="bi bi-lightning text-warning fs-4 d-block mb-1"></i><strong>JavaScript vanille</strong><br><small class="text-muted">Polling, NOVA AJAX, thème, GIFs</small></div></div>
+  </div>
 
-<!-- ═══════════════════════════════════════════ SETUP -->
-<section id="setup">
-<h2>Setup &amp; Installation</h2>
+  <h3>Structure des fichiers</h3>
+  <pre>relayv2/
+├── assets/              ← CSS et JS (côté client)
+│   ├── style.css
+│   └── app.js
+│
+├── docs/                ← Documentation
+│   ├── MERISE.md
+│   └── FILE_GUIDE.md
+│
+├── uploads/             ← Fichiers uploadés
+│
+├── [23 fichiers .php]   ← Toute la logique à la racine
+├── database.sql         ← Schéma SQL complet
+├── config.php           ← Configuration (non publié)
+├── config.example.php   ← Modèle de configuration
+├── .htaccess            ← Sécurité Apache
+├── .gitignore           ← Exclusions Git
+└── README.md            ← Guide d'installation</pre>
 
-<h3>Prerequisites</h3>
-<ul>
-  <li>XAMPP with PHP 8.2 and MariaDB</li>
-  <li>Composer (at <code>C:\xampp\php\composer</code> on Windows)</li>
-</ul>
-
-<h3>Steps</h3>
-<div class="flow">
-  <div class="flow-step"><div><strong>Clone the repository</strong><pre><code>git clone https://github.com/HydroxidDev/relay.git
-cd relay</code></pre></div></div>
-  <div class="flow-step"><div><strong>Install PHP dependencies</strong><pre><code>C:\xampp\php\php.exe C:\xampp\php\composer install</code></pre></div></div>
-  <div class="flow-step"><div><strong>Copy the environment file</strong><pre><code>copy .env.example .env</code></pre></div></div>
-  <div class="flow-step"><div><strong>Generate the app key</strong><pre><code>C:\xampp\php\php.exe artisan key:generate</code></pre></div></div>
-  <div class="flow-step"><div><strong>Edit <code>.env</code></strong> — set DB credentials and API keys:<pre><code>DB_DATABASE=relay
-DB_USERNAME=root
-DB_PASSWORD=
-
-GIPHY_API_KEY=your_key
-OPENROUTER_API_KEY=your_key</code></pre></div></div>
-  <div class="flow-step"><div><strong>Create database</strong> — open <code>http://localhost/phpmyadmin</code>, create a database named <code>relay</code>.</div></div>
-  <div class="flow-step"><div><strong>Run migrations</strong><pre><code>C:\xampp\php\php.exe artisan migrate</code></pre></div></div>
-  <div class="flow-step"><div><strong>Create storage symlink</strong> (for uploaded files)<pre><code>C:\xampp\php\php.exe artisan storage:link</code></pre></div></div>
-  <div class="flow-step"><div><strong>Open the app</strong><pre><code>http://localhost/relay/public</code></pre></div></div>
+  <h3>Fonctionnalités</h3>
+  <table class="table">
+    <tbody>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Inscription / Connexion / Déconnexion</td><td><code>register.php, login.php, logout.php</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Conversations privées et de groupe</td><td><code>chat.php, conversation.php, create_group.php</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Messages texte, GIF, images, vidéos</td><td><code>send_message.php, giphy.php</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Polling 2 secondes (temps réel)</td><td><code>poll_messages.php, app.js</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Système d'amis complet</td><td><code>friends.php</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>NOVA AI (OpenRouter)</td><td><code>nova.php</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Tableau de bord administrateur</td><td><code>admin.php</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Paramètres du compte</td><td><code>settings.php</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Thème clair/sombre (localStorage)</td><td><code>app.js</code></td></tr>
+      <tr><td><i class="bi bi-check-circle-fill text-success me-2"></i>Langues : Français, Anglais, Arabe (RTL)</td><td><code>translations.php, set_language.php</code></td></tr>
+    </tbody>
+  </table>
 </div>
 
-<h3>Environment Variables</h3>
-<table>
-  <tr><th>Variable</th><th>Purpose</th><th>Required?</th></tr>
-  <tr><td><code>APP_KEY</code></td><td>Laravel encryption key (generated by artisan)</td><td>Yes</td></tr>
-  <tr><td><code>APP_URL</code></td><td>Base URL of the app</td><td>Yes</td></tr>
-  <tr><td><code>DB_HOST / PORT / DATABASE / USERNAME / PASSWORD</code></td><td>MySQL connection</td><td>Yes</td></tr>
-  <tr><td><code>GIPHY_API_KEY</code></td><td>GIF search. App still works without it (button hidden)</td><td>No</td></tr>
-  <tr><td><code>OPENROUTER_API_KEY</code></td><td>NOVA AI bot. App still works without it (NOVA shows unavailable)</td><td>No</td></tr>
-</table>
-</section>
+<!-- INSTALL -->
+<div id="pane-install" class="d-none">
+  <h2><i class="bi bi-download me-2"></i>Installation</h2>
+  <div class="list-group mb-4">
+    <div class="list-group-item"><strong>1.</strong> Copiez le dossier <code>relayv2/</code> dans <code>C:\xampp\htdocs\</code></div>
+    <div class="list-group-item"><strong>2.</strong> Démarrez <strong>Apache</strong> et <strong>MySQL</strong> dans XAMPP Control Panel</div>
+    <div class="list-group-item"><strong>3.</strong> Allez sur <code>http://localhost/phpmyadmin</code> → Importer → choisir <code>database.sql</code> → Exécuter</div>
+    <div class="list-group-item"><strong>4.</strong> Copiez <code>config.example.php</code> → renommez en <code>config.php</code></div>
+    <div class="list-group-item"><strong>5.</strong> Ouvrez <code>http://localhost/relayv2</code> dans votre navigateur</div>
+  </div>
+  <div class="info-card">
+    <strong>Comptes de démonstration</strong> (mot de passe : <code>Demo1234</code>)<br>
+    Admin : <code>admin@relay.local</code> &nbsp;|&nbsp; Alice : <code>alice@relay.local</code> &nbsp;|&nbsp; Bob : <code>bob@relay.local</code>
+  </div>
+  <h3>Configurer les APIs</h3>
+  <pre>// Dans config.php :
 
-<!-- ═══════════════════════════════════════════ STRUCTURE -->
-<section id="structure">
-<h2>Project Structure</h2>
-<p>This follows standard Laravel conventions. Here are the most important directories:</p>
-<table>
-  <tr><th>Path</th><th>What it contains</th></tr>
-  <tr><td><code>app/Http/Controllers/</code></td><td>8 controllers — one per feature area</td></tr>
-  <tr><td><code>app/Http/Middleware/</code></td><td>SetLocale.php — applies the chosen language</td></tr>
-  <tr><td><code>app/Models/</code></td><td>4 Eloquent models: Utilisateur, Conversation, Message, FriendRequest</td></tr>
-  <tr><td><code>app/Services/</code></td><td>GiphyService.php and NovaService.php — API wrappers</td></tr>
-  <tr><td><code>app/Providers/</code></td><td>AppServiceProvider.php — intentionally empty (see deployment section)</td></tr>
-  <tr><td><code>resources/views/</code></td><td>All Blade HTML templates</td></tr>
-  <tr><td><code>routes/web.php</code></td><td>All 28 URL routes</td></tr>
-  <tr><td><code>database/migrations/</code></td><td>8 migration files defining all database tables</td></tr>
-  <tr><td><code>lang/en/, fr/, ar/</code></td><td>Translation strings for 3 languages</td></tr>
-  <tr><td><code>public/</code></td><td>Publicly accessible files: index.php, css, js, robots.txt</td></tr>
-  <tr><td><code>config/</code></td><td>Framework configuration files</td></tr>
-  <tr><td><code>docs/</code></td><td>MERISE documentation</td></tr>
-</table>
-</section>
+// GIPHY (GIFs) — clé gratuite sur developers.giphy.com
+define('GIPHY_KEY', 'votre_cle_giphy');
 
-<!-- ═══════════════════════════════════════════ FILE EXPLORER -->
-<section id="explorer">
-<h2>File Explorer</h2>
-<input type="text" class="tree-search" id="file-search" placeholder="Search files by name or path…">
-<div id="explorer"></div>
-<div id="file-detail" class="card"></div>
-</section>
+// NOVA AI (OpenRouter) — clé sur openrouter.ai
+define('OPENROUTER_KEY', 'sk-or-v1-...');
 
-<!-- ═══════════════════════════════════════════ REQUEST FLOW -->
-<section id="flow">
-<h2>How a Request Works</h2>
-<p>When you visit a URL, here is the exact order of execution:</p>
-<div class="flow">
-  <div class="flow-step"><div><strong>Browser sends HTTP request</strong> e.g. <code>GET /conversations</code></div></div>
-  <div class="flow-step"><div><strong><code>public/index.php</code></strong> — Laravel's entry point. All requests go here first (the .htaccess rule sends everything to index.php).</div></div>
-  <div class="flow-step"><div><strong>Bootstrap</strong> — <code>bootstrap/app.php</code> loads the framework, registers providers, reads <code>.env</code>.</div></div>
-  <div class="flow-step"><div><strong>Middleware</strong> — <code>SetLocale</code> reads the session locale and sets the language. <code>auth</code> middleware checks if user is logged in.</div></div>
-  <div class="flow-step"><div><strong><code>routes/web.php</code></strong> — Laravel matches the URL to a route and calls the right controller method.</div></div>
-  <div class="flow-step"><div><strong>Controller</strong> — e.g. <code>ConversationController::index()</code> runs. It queries the database using Eloquent models and collects data.</div></div>
-  <div class="flow-step"><div><strong>Model / Database</strong> — Eloquent translates PHP method calls to SQL queries. e.g. <code>$user->conversations()->get()</code> runs a SELECT with a JOIN.</div></div>
-  <div class="flow-step"><div><strong>View (Blade)</strong> — The controller calls <code>return view('conversations.index', compact(...))</code>. Blade compiles the template to HTML.</div></div>
-  <div class="flow-step"><div><strong>HTTP Response</strong> — Laravel sends the HTML back to the browser. Bootstrap CSS styles it, JavaScript adds interactivity.</div></div>
+// Modèle IA (gratuit par défaut)
+define('NOVA_MODEL', 'liquid/lfm-3-1.7b:free');</pre>
 </div>
 
-<h3>Special: Message Polling (no page reload)</h3>
-<p>The chat page does not reload to show new messages. Instead:</p>
-<div class="flow">
-  <div class="flow-step"><div>JavaScript calls <code>setInterval(poll, 2000)</code> — runs every 2 seconds.</div></div>
-  <div class="flow-step"><div><code>fetch('/conversations/{id}/messages/poll?after=TIMESTAMP')</code> sends a GET request.</div></div>
-  <div class="flow-step"><div><code>MessageController::poll()</code> queries for messages newer than the timestamp and returns JSON.</div></div>
-  <div class="flow-step"><div>JavaScript reads the JSON, builds HTML bubble elements, and inserts them into the page.</div></div>
-</div>
-</section>
+<!-- OOP -->
+<div id="pane-oop" class="d-none">
+  <h2><i class="bi bi-boxes me-2"></i>Classes PHP OOP — Comment ça fonctionne</h2>
+  <div class="info-card">
+    Les classes de RELAY suivent exactement le même style que votre fichier de référence
+    (<code>Downloads/php oop/client.php</code>) : propriétés publiques en haut, constructeur,
+    méthodes statiques pour la base de données, <code>password_hash()</code> dans le constructeur.
+  </div>
 
-<!-- ═══════════════════════════════════════════ FEATURES -->
-<section id="features">
-<h2>Features — File by File</h2>
+  <h3>Comparaison avec votre référence</h3>
+  <table class="table">
+    <thead><tr><th>Référence (client.php)</th><th>RELAY (classes.php)</th></tr></thead>
+    <tbody>
+      <tr><td><code>class Client { public $id; }</code></td><td><code>class Utilisateur { public $id; }</code></td></tr>
+      <tr><td><code>__construct($fname, $lname, $email, $pw)</code></td><td><code>__construct($prenom, $nom, $email, $pw)</code></td></tr>
+      <tr><td><code>$this->password = password_hash($pw, ...)</code></td><td><code>$this->password = password_hash($pw, ...)</code></td></tr>
+      <tr><td><code>static function selectAllClients($table, $conn)</code></td><td><code>static function selectAll($pdo)</code></td></tr>
+      <tr><td><code>$client = new Client(...); $client->insertClient()</code></td><td><code>$u = new Utilisateur(...); $u->insertUtilisateur($pdo)</code></td></tr>
+    </tbody>
+  </table>
 
-<section id="feat-auth">
-<h3>Registration &amp; Login</h3>
-<table>
-  <tr><th>Action</th><th>Route</th><th>Controller method</th><th>View</th></tr>
-  <tr><td>Show register form</td><td>GET /register</td><td>AuthController::showRegister()</td><td>auth/register.blade.php</td></tr>
-  <tr><td>Submit registration</td><td>POST /register</td><td>AuthController::register()</td><td>redirect</td></tr>
-  <tr><td>Show login form</td><td>GET /login</td><td>AuthController::showLogin()</td><td>auth/login.blade.php</td></tr>
-  <tr><td>Submit login</td><td>POST /login</td><td>AuthController::login()</td><td>redirect</td></tr>
-  <tr><td>Logout</td><td>POST /logout</td><td>AuthController::logout()</td><td>redirect</td></tr>
-</table>
-<p>Passwords are hashed with <code>bcrypt</code> automatically because the <code>Utilisateur</code> model has <code>'password' => 'hashed'</code> in its <code>casts()</code> method. Laravel never stores plain text passwords.</p>
-<p>The <code>auth</code> middleware (applied to all conversation routes) checks <code>Auth::check()</code>. If not logged in, it redirects to <code>/login</code>.</p>
-</section>
+  <h3>Exemple — Classe Utilisateur</h3>
+  <pre>class Utilisateur {
+    // 1. Propriétés publiques (comme dans client.php)
+    public $id;
+    public $prenom;
+    public $nom;
+    public $email;
+    public $password;    // Hash bcrypt — jamais en clair
+    public $role;
 
-<section id="feat-chat">
-<h3>Conversations &amp; Messaging</h3>
-<table>
-  <tr><th>Action</th><th>Route</th><th>Controller</th></tr>
-  <tr><td>Conversation list</td><td>GET /conversations</td><td>ConversationController::index()</td></tr>
-  <tr><td>Open a conversation</td><td>GET /conversations/{id}</td><td>ConversationController::show()</td></tr>
-  <tr><td>Start private chat</td><td>POST /conversations/private</td><td>ConversationController::storePrivate()</td></tr>
-  <tr><td>Create group</td><td>POST /conversations/group</td><td>ConversationController::storeGroup()</td></tr>
-  <tr><td>Send message</td><td>POST /conversations/{id}/messages</td><td>MessageController::store()</td></tr>
-  <tr><td>Poll new messages</td><td>GET /conversations/{id}/messages/poll</td><td>MessageController::poll()</td></tr>
-</table>
-<p><strong>Authorization</strong>: Every message action uses <code>$user->conversations()->findOrFail($id)</code>. This queries through the pivot table so users can only access conversations they belong to. If you are not in a conversation, you get a 404 — not a 403. This prevents leaking that a conversation exists.</p>
-</section>
+    public static $botLimit = 10;  // Propriété statique (comme $successMsg)
 
-<section id="feat-friends">
-<h3>Friend Requests</h3>
-<p>File: <code>app/Http/Controllers/FriendController.php</code></p>
-<p>The <code>friend_requests</code> table has a UNIQUE constraint on <code>(sender_id, receiver_id)</code> so the same pair cannot have multiple requests. The controller checks both directions before creating a new request.</p>
-<ul>
-  <li><code>send()</code> — creates a new pending request</li>
-  <li><code>accept()</code> — sets status to 'accepted'. Only the receiver can do this.</li>
-  <li><code>decline()</code> — deletes the request row. Only the receiver.</li>
-  <li><code>remove()</code> — deletes an accepted friendship. Either user can do this.</li>
-</ul>
-</section>
+    // 2. Constructeur — initialise les propriétés
+    //    MÊME APPROCHE que dans client.php
+    public function __construct($prenom, $nom, $email, $password) {
+        $this->prenom   = $prenom;
+        $this->nom      = $nom;
+        $this->email    = $email;
+        $this->password = password_hash($password, PASSWORD_DEFAULT);
+        $this->role     = 'user';
+    }
 
-<section id="feat-nova">
-<h3>NOVA AI Bot</h3>
-<div class="card info">
-  <strong>Status (December 2026):</strong> Working with model <code>liquid/lfm-3-1.7b:free</code>. This model returns reasoning in a hidden chain-of-thought and actual answers in the <code>content</code> field. Requires <code>max_tokens: 500</code> or more.
-</div>
+    // 3. Méthode d'instance — insère l'objet en BD
+    public function insertUtilisateur($pdo) {
+        $sql  = "INSERT INTO utilisateurs (prenom, nom, email, password, role)
+                 VALUES (:prenom, :nom, :email, :password, :role)";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':prenom' => $this->prenom, ...]);
+        $this->id = $pdo->lastInsertId();
+        return $this->id;
+    }
 
-<p><strong>Request flow:</strong></p>
-<div class="flow">
-  <div class="flow-step"><div>User types a message and clicks Send in <code>resources/views/bot/show.blade.php</code></div></div>
-  <div class="flow-step"><div>JavaScript <code>fetch('/bot/chat', { method: 'POST', body: JSON.stringify({message}) })</code></div></div>
-  <div class="flow-step"><div><code>BotController::chat()</code> validates input, checks rate limit (10 messages max), checks API key</div></div>
-  <div class="flow-step"><div><code>NovaService::chat()</code> builds message array with system prompt + history, calls OpenRouter API</div></div>
-  <div class="flow-step"><div>Reply saved to <code>messages</code> table with <code>user_id = NULL</code> (NULL means bot)</div></div>
-  <div class="flow-step"><div>JSON response returned: <code>{user_message, bot_reply, messages_remaining}</code></div></div>
-  <div class="flow-step"><div>JavaScript adds both bubbles to the chat without reloading</div></div>
-</div>
+    // 4. Méthode statique — cherche dans la BD sans créer d'objet
+    //    MÊME STYLE que Client::selectAllClients()
+    public static function findByEmail($pdo, $email) {
+        $stmt = $pdo->prepare("SELECT * FROM utilisateurs WHERE email = :email");
+        $stmt->execute([':email' => $email]);
+        return $stmt->fetch();
+    }
+}</pre>
 
-<p><strong>Anti-injection protection:</strong> <code>NovaService::sanitize()</code> checks for 9 patterns like "ignore previous instructions" and replaces the message with <code>[filtered]</code>. The system prompt also instructs the AI to refuse such attempts.</p>
+  <h3>Comment utiliser les classes (dans les pages PHP)</h3>
+  <pre>// Inscription — même style que signup.php de votre cours
+include 'classes.php';
 
-<div class="card warn">
-  <strong>If NOVA stops working:</strong> OpenRouter regularly removes free models. Go to <code>app/Services/NovaService.php</code>, change <code>$model</code> to a current free model from <a href="https://openrouter.ai/models" target="_blank">openrouter.ai/models</a>. Set <code>max_tokens</code> to at least 500.
-</div>
-</section>
+// 1. Créer un objet
+$user = new Utilisateur('Alice', 'Dupont', 'alice@example.com', 'MonMotDePasse123');
 
-<section id="feat-admin">
-<h3>Admin Panel</h3>
-<p>File: <code>app/Http/Controllers/AdminController.php</code>, View: <code>resources/views/admin/index.blade.php</code></p>
-<p>Accessible at <code>/admin</code>. Each method calls <code>$this->requireAdmin()</code> which does <code>if (!Auth::user()->isAdmin()) abort(403)</code>. To make a user an admin, go to phpMyAdmin and change their <code>role</code> column from <code>user</code> to <code>admin</code>. Then that user can use the admin panel to change others.</p>
-</section>
-</section>
+// 2. L'insérer en base de données
+$newId = $user->insertUtilisateur($pdo);
 
-<!-- ═══════════════════════════════════════════ MERISE -->
-<section id="merise">
-<h2>MERISE Diagrams</h2>
-<p>Full documentation is in <a href="docs/MERISE.md">docs/MERISE.md</a>. Key diagrams are reproduced here.</p>
+// 3. Utiliser une méthode statique
+$row = Utilisateur::findByEmail($pdo, 'alice@example.com');
+if ($row && password_verify('MonMotDePasse123', $row['password'])) {
+    echo "Connexion réussie !";
+}</pre>
 
-<h3>MCD — Conceptual Data Model</h3>
-<p>Shows entities and relationships before translating to database tables.</p>
-<div class="card">
-<pre><code>UTILISATEUR ─────────────────────── CONVERSATION
-  id PK                               id PK
-  nom, prenom                         titre (nullable)
-  email (unique)       participates   type (private/group)
-  password (hashed)   (0,n) ──────── (1,n)
-  role (user/admin)
-  bot_messages_used
-       |
-       | sends (0,n)       contains (0,n)
-       |                       |
-   MESSAGE ◄───────────────────┘
-     id PK
-     contenu (text, GIF URL, or caption)
-     type (text/gif/media)
-     envoye_le (timestamp)
-     user_id → UTILISATEUR (nullable = bot)
-     conversation_id → CONVERSATION
-     media_path, media_type (for uploads)
-
-UTILISATEUR ─── sends/receives ──► FRIEND_REQUEST
-                                     id PK
-                                     sender_id → UTILISATEUR
-                                     receiver_id → UTILISATEUR
-                                     status (pending/accepted/declined)</code></pre>
+  <h3>Les 4 classes</h3>
+  <table class="table">
+    <thead><tr><th>Classe</th><th>Représente</th><th>Méthodes clés</th></tr></thead>
+    <tbody>
+      <tr><td><code>Utilisateur</code></td><td>Un compte utilisateur</td><td><code>insertUtilisateur, findByEmail, selectAll, updatePassword, deleteById</code></td></tr>
+      <tr><td><code>Conversation</code></td><td>Une conversation (privée ou groupe)</td><td><code>insertConversation, addMembers, selectForUser, findForUser, findPrivate</code></td></tr>
+      <tr><td><code>Message</code></td><td>Un message envoyé</td><td><code>insertMessage, selectForConversation, selectAfter, getMediaUrl</code></td></tr>
+      <tr><td><code>FriendRequest</code></td><td>Une demande d'amitié</td><td><code>insertRequest, exists, accept, deleteById, getFriendIds</code></td></tr>
+    </tbody>
+  </table>
 </div>
 
-<h3>MLD — Logical Data Model (Tables)</h3>
-<div class="card">
-<pre><code>utilisateurs (id, nom, prenom, email*, password, role, avatar, bot_messages_used, remember_token, created_at, updated_at)
-conversations (id, titre, type, created_at, updated_at)
-conversation_user (conversation_id#, user_id#, rejoint_le)
-messages (id, contenu, media_path, media_type, type, envoye_le, user_id#, conversation_id#, created_at, updated_at)
-friend_requests (id, sender_id#, receiver_id#, status, created_at, updated_at)
+<!-- FLOW -->
+<div id="pane-flow" class="d-none">
+  <h2><i class="bi bi-arrow-right-circle me-2"></i>Flux des requêtes</h2>
 
-* = unique     # = foreign key</code></pre>
+  <h3>Principe général</h3>
+  <div class="info-card">
+    Chaque URL dans RELAY correspond à un fichier PHP physique. Il n'y a pas de routing caché.
+    <br><code>http://localhost/relayv2/chat.php</code> → le fichier <code>chat.php</code> s'exécute directement.
+  </div>
+
+  <h3>Flux 1 — L'utilisateur se connecte</h3>
+  <div class="card mb-4 p-3">
+    <ol>
+      <li>Navigateur → <strong>GET login.php</strong> → PHP affiche le formulaire HTML</li>
+      <li>Utilisateur remplit email + mot de passe → <strong>POST login.php</strong></li>
+      <li>PHP lit <code>$_POST['email']</code> et cherche dans MySQL : <code>SELECT * FROM utilisateurs WHERE email = ?</code></li>
+      <li>PHP appelle <code>password_verify($motDePasse, $hash)</code> pour comparer</li>
+      <li>Si OK : <code>$_SESSION['user'] = [...données...]</code> → Redirect vers <strong>chat.php</strong></li>
+      <li>Si KO : réaffiche le formulaire avec un message d'erreur</li>
+    </ol>
+  </div>
+
+  <h3>Flux 2 — L'utilisateur envoie un message</h3>
+  <div class="card mb-4 p-3">
+    <ol>
+      <li>Utilisateur tape un message dans <strong>conversation.php</strong> et appuie sur Entrée</li>
+      <li>Navigateur → <strong>POST send_message.php</strong> (formulaire HTML)</li>
+      <li>PHP vérifie la session (connecté ?) + le CSRF (formulaire légitime ?)</li>
+      <li>PHP vérifie que l'utilisateur appartient à la conversation : <code>Conversation::findForUser()</code></li>
+      <li>PHP crée un objet <code>new Message(...)</code> et appelle <code>$msg->insertMessage($pdo)</code></li>
+      <li>PHP redirige vers <strong>conversation.php?id=X</strong></li>
+    </ol>
+  </div>
+
+  <h3>Flux 3 — Polling (messages en temps réel)</h3>
+  <div class="card mb-4 p-3">
+    <ol>
+      <li><strong>app.js</strong> démarre une minuterie : toutes les 2 secondes, appeler <code>poll_messages.php</code></li>
+      <li>JavaScript → <strong>GET poll_messages.php?conversation_id=5&after=2024-01-15 14:35:00</strong></li>
+      <li>PHP vérifie la session + l'appartenance à la conversation</li>
+      <li>PHP exécute : <code>SELECT ... WHERE conversation_id=5 AND envoye_le > '2024-01-15 14:35:00'</code></li>
+      <li>PHP retourne un tableau JSON : <code>[{id, contenu, type, is_mine, ...}]</code></li>
+      <li>JavaScript reçoit le JSON, construit les bulles HTML avec <code>buildBubble()</code></li>
+      <li>JavaScript insère les nouvelles bulles dans la page → scrolle vers le bas</li>
+      <li>JavaScript met à jour <code>lastTs</code> avec le timestamp du dernier message reçu</li>
+    </ol>
+  </div>
+
+  <h3>Flux 4 — NOVA (intelligence artificielle)</h3>
+  <div class="card mb-4 p-3">
+    <ol>
+      <li>Utilisateur tape un message dans <strong>nova.php</strong> et clique Envoyer</li>
+      <li>JavaScript fait un appel <strong>AJAX POST nova.php</strong> (sans recharger la page)</li>
+      <li>PHP vérifie la session + la limite de 10 messages</li>
+      <li>PHP récupère l'historique depuis <code>$_SESSION['nova_history']</code></li>
+      <li>PHP fait une requête cURL vers <strong>https://openrouter.ai/api/v1/chat/completions</strong></li>
+      <li>OpenRouter retourne la réponse de l'IA</li>
+      <li>PHP incrémente <code>bot_messages_used</code> dans la BD</li>
+      <li>PHP retourne le JSON : <code>{reply: "Bonjour !", remaining: 8}</code></li>
+      <li>JavaScript affiche la réponse dans l'interface NOVA</li>
+    </ol>
+  </div>
+
+  <h3>Flux 5 — Comment PHP communique avec MySQL</h3>
+  <pre>// 1. db.php crée la connexion une fois
+$pdo = new PDO('mysql:host=localhost;dbname=relay', 'root', '');
+
+// 2. Dans chaque page PHP, on prépare la requête (sécurité SQL injection)
+$stmt = $pdo->prepare("SELECT * FROM utilisateurs WHERE email = :email");
+
+// 3. On exécute avec les vraies valeurs (jamais directement dans la requête)
+$stmt->execute([':email' => 'alice@example.com']);
+
+// 4. On récupère le résultat
+$user = $stmt->fetch();         // Une ligne → tableau associatif
+$users = $stmt->fetchAll();     // Toutes les lignes → tableau de tableaux</pre>
 </div>
 
-<h3>Business Rules Summary</h3>
-<ul>
-  <li>Each user has one unique email address.</li>
-  <li>Passwords are stored as bcrypt hashes, never plain text.</li>
-  <li>A message belongs to exactly one conversation.</li>
-  <li>Bot messages use <code>user_id = NULL</code> (the NOVA AI has no user account).</li>
-  <li>A user can send at most 10 messages to NOVA per account lifetime.</li>
-  <li>The same two users cannot have more than one active friend request.</li>
-</ul>
-</section>
+<!-- DEFENSE -->
+<div id="pane-defense" class="d-none">
+  <h2><i class="bi bi-patch-question me-2"></i>Questions de soutenance</h2>
+  <div class="accordion" id="defenseAccordion">
 
-<!-- ═══════════════════════════════════════════ DEPLOYMENT -->
-<section id="deployment">
-<h2>Deployment &amp; Known Issues</h2>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q1">Qu'est-ce que PHP OOP ? Comment l'avez-vous utilisé dans RELAY ?</button></h2>
+      <div id="q1" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>PHP OOP (Programmation Orientée Objet) permet d'organiser le code en <strong>classes</strong> qui regroupent des données (propriétés) et des comportements (méthodes).</p>
+          <p>Dans RELAY, j'ai 4 classes dans <code>classes.php</code> :</p>
+          <ul>
+            <li><code>Utilisateur</code> : représente un compte utilisateur avec ses propriétés (nom, email, etc.) et ses méthodes (inscription, recherche par email...)</li>
+            <li><code>Conversation</code> : représente une conversation et ses membres</li>
+            <li><code>Message</code> : représente un message envoyé</li>
+            <li><code>FriendRequest</code> : représente une demande d'amitié</li>
+          </ul>
+          <p>Ces classes suivent le même style que les exercices de cours — propriétés publiques, constructeur, méthodes statiques pour la base de données.</p>
+        </div>
+      </div>
+    </div>
 
-<h3>The SQLite Build Error (Fixed)</h3>
-<div class="card ok">
-<strong>Status: Fixed in the latest commit.</strong>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q2">Qu'est-ce qu'un constructeur ? Donnez un exemple dans RELAY.</button></h2>
+      <div id="q2" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>Un constructeur est une méthode spéciale appelée automatiquement quand on crée un objet avec <code>new</code>. Il initialise les propriétés de l'objet.</p>
+          <pre>// Dans classes.php — même style que client.php du cours
+class Utilisateur {
+    public $prenom;
+    public $password;
+
+    public function __construct($prenom, $nom, $email, $password) {
+        $this->prenom   = $prenom;    // initialise la propriété
+        $this->password = password_hash($password, PASSWORD_DEFAULT);
+    }
+}
+
+// Utilisation dans register.php :
+$user = new Utilisateur('Alice', 'Dupont', 'alice@relay.local', 'motdepasse');
+// → __construct() est appelé automatiquement
+// → $user->prenom = 'Alice', $user->password = hash bcrypt</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q3">Quelle est la différence entre une méthode statique et une méthode d'instance ?</button></h2>
+      <div id="q3" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p><strong>Méthode d'instance</strong> : on doit créer un objet d'abord, puis appeler la méthode sur cet objet.</p>
+          <p><strong>Méthode statique</strong> : on l'appelle directement sur la classe, sans créer d'objet.</p>
+          <pre>// Méthode d'instance — crée d'abord un objet
+$user = new Utilisateur('Alice', 'Dupont', 'alice@relay.local', 'mdp');
+$user->insertUtilisateur($pdo);   // insère cet objet spécifique
+
+// Méthode statique — pas besoin d'objet
+$row = Utilisateur::findByEmail($pdo, 'alice@relay.local');
+// Comme Client::selectAllClients() dans les exercices de cours</pre>
+          <p>Dans RELAY, les méthodes de création d'objets sont des instances, les méthodes de recherche/mise à jour en BD sont statiques.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q4">Comment RELAY protège-t-il les mots de passe ?</button></h2>
+      <div id="q4" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>Les mots de passe ne sont <strong>jamais</strong> stockés en clair dans la base de données.</p>
+          <ul>
+            <li><strong>À l'inscription</strong> : le mot de passe est haché avec <code>password_hash($password, PASSWORD_DEFAULT)</code> — cela crée un hash bcrypt irréversible</li>
+            <li><strong>À la connexion</strong> : on utilise <code>password_verify($motDePasse, $hash)</code> qui compare sans jamais décrypter</li>
+          </ul>
+          <pre>// Dans classes.php — constructeur Utilisateur
+$this->password = password_hash('monMotDePasse', PASSWORD_DEFAULT);
+// Stocké : "$2y$12$6T.VVTnV3V..." (hash bcrypt, 60 caractères)
+
+// Dans login.php — vérification
+if (password_verify('monMotDePasse', $row['password'])) {
+    // Connexion réussie
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q5">Qu'est-ce qu'une requête préparée ? Pourquoi est-ce important ?</button></h2>
+      <div id="q5" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>Une requête préparée sépare la structure SQL des données. Cela empêche les attaques par injection SQL.</p>
+          <pre>// DANGEREUX — injection SQL possible
+$sql = "SELECT * FROM utilisateurs WHERE email = '$email'";
+// Si $email = "' OR '1'='1" → la requête retourne tous les utilisateurs !
+
+// SÉCURISÉ — requête préparée (utilisé dans tout RELAY)
+$stmt = $pdo->prepare("SELECT * FROM utilisateurs WHERE email = :email");
+$stmt->execute([':email' => $email]);
+// La valeur de $email est toujours traitée comme une donnée, jamais comme du SQL</pre>
+          <p>Toutes les requêtes SQL de RELAY utilisent des requêtes préparées avec PDO.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q6">Comment fonctionne le polling ? Pourquoi JavaScript en a-t-il besoin ?</button></h2>
+      <div id="q6" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>HTTP est un protocole "requête-réponse" : le serveur ne peut pas <em>pousser</em> des données vers le navigateur spontanément.</p>
+          <p>Pour simuler le temps réel, JavaScript <strong>interroge</strong> le serveur régulièrement :</p>
+          <pre>// Dans app.js — toutes les 2 secondes
+setInterval(function() {
+    fetch('poll_messages.php?conversation_id=5&after=' + lastTs)
+        .then(r => r.json())
+        .then(messages => {
+            // Ajouter les nouveaux messages à la page
+        });
+}, 2000);</pre>
+          <p>Le paramètre <code>after</code> contient le timestamp du dernier message affiché, pour ne recevoir que les nouveaux messages (pas toute la conversation à chaque appel).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q7">Qu'est-ce qu'une session PHP ? Comment RELAY l'utilise-t-il ?</button></h2>
+      <div id="q7" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>HTTP est sans état : le serveur ne se "souvient" pas d'un appel à l'autre. Les sessions résolvent ce problème.</p>
+          <p>Quand l'utilisateur se connecte, PHP crée un fichier de session sur le serveur et envoie un cookie avec un identifiant au navigateur. À chaque requête suivante, le navigateur envoie ce cookie, et PHP retrouve les données de session.</p>
+          <pre>// Connexion — enregistrer l'utilisateur dans la session
+session_start();
+$_SESSION['user'] = ['id' => 5, 'prenom' => 'Alice', 'role' => 'user'];
+
+// Chaque page protégée — vérifier que l'utilisateur est connecté
+session_start();
+$user = $_SESSION['user'] ?? null;
+if (!$user) {
+    header('Location: login.php');
+    exit;
+}
+
+// Déconnexion — détruire la session
+$_SESSION = [];
+session_destroy();</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q8">Qu'est-ce qu'un token CSRF ? Pourquoi en a-t-on besoin ?</button></h2>
+      <div id="q8" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>CSRF (Cross-Site Request Forgery) est une attaque où un site malveillant force le navigateur de la victime à soumettre un formulaire sur un autre site (par exemple, supprimer un compte).</p>
+          <p>Pour s'en protéger, on inclut un token secret dans chaque formulaire. Le serveur vérifie que le token soumis correspond à celui de la session.</p>
+          <pre>// Dans functions.php
+function csrfToken() {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+// Dans chaque formulaire PHP
+&lt;form method="POST"&gt;
+    &lt;input type="hidden" name="csrf_token" value="&lt;?= csrfToken() ?&gt;"&gt;
+    ...
+&lt;/form&gt;
+
+// En début de traitement POST
+verifyCsrf(); // Si token invalide → arrêt avec erreur 403</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q9">Comment fonctionne le thème sombre/clair ?</button></h2>
+      <div id="q9" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>Bootstrap 5 supporte nativement les thèmes via l'attribut <code>data-bs-theme="dark"</code> sur la balise <code>&lt;html&gt;</code>.</p>
+          <pre>// Dans le &lt;head&gt; de chaque page — avant que Bootstrap charge
+&lt;script&gt;
+(function() {
+    var theme = localStorage.getItem('relay-theme') || 'dark';
+    document.documentElement.setAttribute('data-bs-theme', theme);
+})();
+&lt;/script&gt;
+
+// Dans app.js — bouton de basculement
+btn.addEventListener('click', function() {
+    var current = document.documentElement.getAttribute('data-bs-theme');
+    var next    = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-bs-theme', next);
+    localStorage.setItem('relay-theme', next);
+});</pre>
+          <p>Le script dans le <code>&lt;head&gt;</code> s'exécute <em>avant</em> que la page soit rendue, ce qui évite le flash de thème au chargement.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q10">Expliquez la relation entre les tables dans la base de données.</button></h2>
+      <div id="q10" class="accordion-collapse collapse" data-bs-parent="#defenseAccordion">
+        <div class="accordion-body">
+          <p>RELAY a 5 tables reliées par des clés étrangères :</p>
+          <ul>
+            <li><strong>utilisateurs</strong> ↔ <strong>conversation_user</strong> ↔ <strong>conversations</strong> : relation N:N (un utilisateur peut être dans plusieurs conversations, une conversation peut avoir plusieurs membres)</li>
+            <li><strong>conversations</strong> → <strong>messages</strong> : relation 1:N (une conversation a plusieurs messages)</li>
+            <li><strong>utilisateurs</strong> → <strong>messages</strong> : relation 1:N (un utilisateur peut envoyer plusieurs messages, user_id nullable pour les messages système)</li>
+            <li><strong>utilisateurs</strong> ↔ <strong>friend_requests</strong> ↔ <strong>utilisateurs</strong> : auto-relation (un utilisateur envoie et reçoit des demandes)</li>
+          </ul>
+          <p><code>conversation_user</code> est la table pivot qui représente la relation N:N entre utilisateurs et conversations. C'est un concept fondamental de MERISE (MLD).</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
-<p>The error was: <code>Database file at path [/app/database/database.sqlite] does not exist</code>.</p>
-<p><strong>Root cause chain:</strong></p>
-<ol>
-  <li><code>config/database.php</code> defaulted to <code>sqlite</code> when <code>DB_CONNECTION</code> was not set.</li>
-  <li><code>config/cache.php</code> defaulted to <code>database</code> cache driver.</li>
-  <li>During deployment, Composer runs <code>php artisan vendor:publish</code>.</li>
-  <li>That boots Laravel, which runs <code>AppServiceProvider::boot()</code>.</li>
-  <li>The old <code>AppServiceProvider</code> called <code>Cache::get()</code> which needed the database.</li>
-  <li>No database existed yet during build — crash.</li>
-</ol>
-<p><strong>Fix applied:</strong></p>
-<ul>
-  <li><code>config/database.php</code>: default changed from <code>sqlite</code> to <code>mysql</code>.</li>
-  <li><code>config/cache.php</code>: default changed from <code>database</code> to <code>file</code>.</li>
-  <li><code>AppServiceProvider::boot()</code>: emptied completely. Migrations must be run manually after deploy.</li>
-</ul>
 
-<h3>Deploying on Wasmer</h3>
-<div class="card warn">
-  After every deploy, you must run <code>php artisan migrate --force</code> against the production database. Wasmer does not run this automatically.
-</div>
-<p>In Wasmer's Build Settings, set the build/post-deploy command to:</p>
-<pre><code>composer install --no-dev --optimize-autoloader && php artisan migrate --force</code></pre>
-<p>Set these environment variables in Wasmer's dashboard:</p>
-<ul>
-  <li><code>APP_ENV=production</code></li>
-  <li><code>APP_DEBUG=false</code></li>
-  <li><code>APP_KEY=</code> (from your local .env)</li>
-  <li><code>APP_URL=https://relay-golomino2.wasmer.app</code></li>
-  <li><code>DB_HOST=${DB_HOST}</code>, <code>DB_PORT=${DB_PORT}</code>, <code>DB_DATABASE=${DB_NAME}</code>, <code>DB_USERNAME=${DB_USERNAME}</code>, <code>DB_PASSWORD=${DB_PASSWORD}</code></li>
-  <li><code>CACHE_STORE=file</code></li>
-  <li><code>SESSION_DRIVER=file</code></li>
-  <li><code>GIPHY_API_KEY=</code> (your key)</li>
-  <li><code>OPENROUTER_API_KEY=</code> (your key)</li>
-</ul>
-</section>
+<!-- FILE-SPECIFIC PANES -->
 
-<!-- ═══════════════════════════════════════════ ORAL DEFENSE -->
-<section id="defense">
-<h2>Oral Defense Preparation</h2>
-
-<h3>Questions &amp; Answers</h3>
-
-<div class="card">
-<h4>Q: What design pattern does Laravel use?</h4>
-<p><strong>A:</strong> MVC — Model-View-Controller. Models handle data (Eloquent classes in <code>app/Models/</code>). Views display HTML (Blade files in <code>resources/views/</code>). Controllers connect them (files in <code>app/Http/Controllers/</code>). The routes in <code>routes/web.php</code> decide which controller handles which URL.</p>
+<div id="pane-navbar_php" class="d-none"><h2><span class="file-tag">navbar.php</span></h2><p>Barre de navigation commune à toutes les pages connectées. Incluse avec <code>include 'navbar.php';</code>. Contient le logo, les liens (NOVA, groupe, amis, admin si rôle admin, paramètres), le bouton de thème, le sélecteur de langue (fr/en/ar) et le bouton de déconnexion. Protégée contre l'accès direct par <code>.htaccess</code> — elle n'est utile qu'incluse par une page.</p></div>
+<div id="pane-config_php" class="d-none">
+  <h2><i class="bi bi-gear-fill me-2"></i><span class="file-tag">config.php</span></h2>
+  <p class="text-muted">Configuration locale de l'application.</p>
+  <div class="info-card"><strong>Important :</strong> Ce fichier est dans <code>.gitignore</code>. Il ne doit jamais être publié sur GitHub car il contient vos clés API.</div>
+  <h3>Ce qu'il contient</h3>
+  <pre>define('DB_HOST',     'localhost');   // Serveur MySQL
+define('DB_NAME',     'relay');       // Nom de la base de données
+define('DB_USER',     'root');        // Utilisateur MySQL
+define('DB_PASS',     '');            // Mot de passe
+define('APP_URL',     'http://localhost/relayv2');
+define('GIPHY_KEY',   'votre_cle_giphy');
+define('OPENROUTER_KEY', 'sk-or-v1-...');
+define('NOVA_MODEL',  'liquid/lfm-3-1.7b:free');
+define('DEFAULT_LANG', 'fr');</pre>
+  <h3>Utilisé par</h3>
+  <ul><li><code>db.php</code> — pour les constantes de connexion BD</li><li><code>nova.php</code> — pour OPENROUTER_KEY et NOVA_MODEL</li><li><code>giphy.php</code> — pour GIPHY_KEY</li><li><code>set_language.php</code> — pour DEFAULT_LANG</li></ul>
 </div>
 
-<div class="card">
-<h4>Q: How do messages appear without refreshing the page?</h4>
-<p><strong>A:</strong> JavaScript calls <code>setInterval(poll, 2000)</code> which runs the <code>poll()</code> function every 2 seconds. That function calls <code>fetch('/conversations/{id}/messages/poll?after=TIMESTAMP')</code>. Laravel returns JSON of any new messages. JavaScript then creates HTML elements and inserts them into the page. This is called <em>polling</em> — simpler than WebSockets, works on any host.</p>
+<div id="pane-db_php" class="d-none">
+  <h2><i class="bi bi-database-fill me-2"></i><span class="file-tag">db.php</span></h2>
+  <p class="text-muted">Crée et fournit la connexion à MySQL via PDO.</p>
+  <h3>Comment ça fonctionne</h3>
+  <pre>require_once 'config.php';
+
+$dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+$pdo = new PDO($dsn, DB_USER, DB_PASS, [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+]);</pre>
+  <p>Tous les autres fichiers PHP incluent <code>db.php</code> et obtiennent la variable <code>$pdo</code>.</p>
 </div>
 
-<div class="card">
-<h4>Q: How does authentication work?</h4>
-<p><strong>A:</strong> When a user logs in, <code>Auth::attempt()</code> checks the email and verifies the bcrypt password hash. If correct, Laravel creates a session (stored in a file on the server). On every subsequent request, the <code>auth</code> middleware checks the session. If the session is missing or expired, the user is redirected to <code>/login</code>.</p>
+<div id="pane-classes_php" class="d-none">
+  <h2><i class="bi bi-boxes me-2"></i><span class="file-tag">classes.php</span></h2>
+  <p class="text-muted">Toutes les classes PHP OOP de RELAY.</p>
+  <p>Contient 4 classes : <code>Utilisateur</code>, <code>Conversation</code>, <code>Message</code>, <code>FriendRequest</code>.<br>
+  Style identique à <code>client.php</code> de votre cours : propriétés publiques, constructeur, méthodes statiques.</p>
+  <div class="info-card">
+    <strong>Lien avec le cours :</strong><br>
+    <code>Utilisateur</code> = <code>Client</code> de votre TP<br>
+    <code>Utilisateur::findByEmail()</code> = <code>Client::selectClientById()</code><br>
+    <code>$user->insertUtilisateur()</code> = <code>$client->insertClient()</code>
+  </div>
+  <p><button class="btn btn-sm btn-outline-primary" onclick="show('oop')">Voir les exemples de code →</button></p>
 </div>
 
-<div class="card">
-<h4>Q: How does the many-to-many relationship between users and conversations work?</h4>
-<p><strong>A:</strong> Through a pivot table called <code>conversation_user</code>. This table has two foreign keys: one pointing to <code>conversations.id</code> and one pointing to <code>utilisateurs.id</code>. The Eloquent <code>belongsToMany()</code> relationship handles this automatically. When we call <code>$user->conversations()</code>, Laravel joins the three tables.</p>
+<div id="pane-functions_php" class="d-none">
+  <h2><i class="bi bi-tools me-2"></i><span class="file-tag">functions.php</span></h2>
+  <p class="text-muted">Fonctions utilitaires partagées par toute l'application.</p>
+  <table class="table"><thead><tr><th>Fonction</th><th>Rôle</th></tr></thead><tbody>
+    <tr><td><code>requireLogin()</code></td><td>Redirige vers login.php si pas connecté</td></tr>
+    <tr><td><code>requireAdmin()</code></td><td>Renvoie 403 si pas administrateur</td></tr>
+    <tr><td><code>e($value)</code></td><td>Échappe le HTML (protection XSS)</td></tr>
+    <tr><td><code>t($key)</code></td><td>Traduit une clé avec la langue active</td></tr>
+    <tr><td><code>csrfField()</code></td><td>Génère le champ CSRF caché</td></tr>
+    <tr><td><code>verifyCsrf()</code></td><td>Bloque si token CSRF invalide</td></tr>
+    <tr><td><code>handleUpload($key)</code></td><td>Valide et déplace un fichier uploadé</td></tr>
+    <tr><td><code>flash($type, $msg)</code></td><td>Message temporaire après redirection</td></tr>
+  </tbody></table>
 </div>
 
-<div class="card">
-<h4>Q: Why is there a docs/ folder with MERISE.md?</h4>
-<p><strong>A:</strong> MERISE is a French methodology for modeling information systems. The MCD (Modèle Conceptuel des Données) shows entities and relationships conceptually. The MLD (Modèle Logique des Données) translates that into database tables. The MCT and MOT describe the business processes. These diagrams helped design the database structure before writing the first migration.</p>
+<div id="pane-login_php" class="d-none">
+  <h2><i class="bi bi-box-arrow-in-right me-2"></i><span class="file-tag">login.php</span></h2>
+  <p class="text-muted">Page de connexion.</p>
+  <h3>Flux POST</h3>
+  <ol>
+    <li>Vérifie le token CSRF</li>
+    <li><code>Utilisateur::findByEmail($pdo, $email)</code> → cherche dans MySQL</li>
+    <li><code>password_verify($password, $row['password'])</code> → compare avec le hash</li>
+    <li>Si OK : <code>loginUser($row)</code> → enregistre dans <code>$_SESSION['user']</code></li>
+    <li>Redirige vers <code>chat.php</code></li>
+  </ol>
 </div>
 
-<div class="card">
-<h4>Q: What happens if the NOVA API key is missing?</h4>
-<p><strong>A:</strong> <code>NovaService::isAvailable()</code> returns false. The bot page shows a warning message. The API is never called. The rest of the application works normally. This is a graceful degradation pattern.</p>
+<div id="pane-register_php" class="d-none">
+  <h2><i class="bi bi-person-plus me-2"></i><span class="file-tag">register.php</span></h2>
+  <p class="text-muted">Page d'inscription.</p>
+  <h3>Flux POST</h3>
+  <ol>
+    <li>Validation des champs (prénom, nom, email, mot de passe, confirmation)</li>
+    <li>Vérification que l'email n'est pas déjà utilisé</li>
+    <li><code>$user = new Utilisateur($prenom, $nom, $email, $password)</code> → le constructeur hache le mot de passe</li>
+    <li><code>$user->insertUtilisateur($pdo)</code> → INSERT INTO utilisateurs</li>
+    <li>Connexion automatique + redirection vers <code>chat.php</code></li>
+  </ol>
 </div>
 
-<div class="card">
-<h4>Q: How are passwords stored securely?</h4>
-<p><strong>A:</strong> The <code>Utilisateur</code> model has <code>'password' => 'hashed'</code> in its <code>casts()</code> method. Laravel automatically runs <code>bcrypt()</code> on the password whenever it is saved. bcrypt is a one-way hash — you cannot reverse it to get the original password. When logging in, <code>Hash::check($input, $stored)</code> compares without reversing.</p>
+<div id="pane-conversation_php" class="d-none">
+  <h2><i class="bi bi-chat-fill me-2"></i><span class="file-tag">conversation.php</span></h2>
+  <p class="text-muted">Affiche une conversation et ses messages.</p>
+  <div class="info-card"><strong>Sécurité clé :</strong> <code>Conversation::findForUser($pdo, $convId, $userId)</code> vérifie que l'utilisateur appartient à la conversation. Si ce n'est pas le cas, il est redirigé silencieusement.</div>
+  <p>Le JavaScript dans la page passe les variables à <code>app.js</code> via l'objet <code>RELAY</code> :</p>
+  <pre>var RELAY = {
+    pollUrl:  'poll_messages.php?conversation_id=5',
+    isGroup:  false,
+    myId:     12,
+    lastTs:   '2024-01-15 14:35:00'
+};</pre>
 </div>
 
-<div class="card">
-<h4>Q: What is a migration?</h4>
-<p><strong>A:</strong> A migration is a PHP file that describes a database change — creating a table, adding a column, etc. Running <code>php artisan migrate</code> executes all pending migrations in order. This means every developer (and every server) can build the same database from zero by running that one command. The <code>migrations</code> table in MySQL tracks which files have already run.</p>
+<div id="pane-poll_messages_php" class="d-none">
+  <h2><i class="bi bi-arrow-repeat me-2"></i><span class="file-tag">poll_messages.php</span></h2>
+  <p class="text-muted">Endpoint JSON pour le polling des nouveaux messages.</p>
+  <div class="info-card">Ce fichier ne génère pas de page HTML. Il retourne uniquement du JSON. Il est appelé par JavaScript toutes les 2 secondes.</div>
+  <h3>Exemple de réponse JSON</h3>
+  <pre>[
+  {
+    "id": 42,
+    "contenu": "Bonjour !",
+    "type": "text",
+    "envoye_le": "2024-01-15 14:35:12",
+    "envoye_le_h": "14:35",
+    "is_mine": false,
+    "auteur": "Alice Dupont",
+    "initiales": "AD",
+    "user_id": 3
+  }
+]</pre>
 </div>
 
-<div class="card">
-<h4>Q: How does the admin panel prevent normal users from accessing it?</h4>
-<p><strong>A:</strong> Every method in <code>AdminController</code> calls <code>$this->requireAdmin()</code> first. That method checks <code>Auth::user()->isAdmin()</code> and calls <code>abort(403)</code> if the user is not an admin. The 403 is a "Forbidden" HTTP error. The route itself does not have an admin middleware — the check is inside the controller.</p>
+<div id="pane-nova_php" class="d-none">
+  <h2><i class="bi bi-stars me-2"></i><span class="file-tag">nova.php</span></h2>
+  <p class="text-muted">Interface de chat avec NOVA, l'assistant IA.</p>
+  <h3>Comment ça fonctionne</h3>
+  <ul>
+    <li>Limite : 10 messages par compte (compteur <code>bot_messages_used</code> en BD)</li>
+    <li>Historique : derniers 20 messages dans <code>$_SESSION['nova_history']</code></li>
+    <li>API : OpenRouter (<code>OPENROUTER_KEY</code> dans config.php)</li>
+    <li>Modèle : configurable via <code>NOVA_MODEL</code></li>
+    <li>Clé API : uniquement côté serveur, jamais dans le JavaScript</li>
+  </ul>
+  <h3>Flux AJAX</h3>
+  <pre>// JavaScript (app.js) — AJAX POST sans recharger la page
+fetch('nova.php', {
+    method: 'POST',
+    body: formData   // message + csrf_token
+})
+.then(r => r.json())
+.then(data => {
+    // data.reply    = réponse de NOVA
+    // data.remaining = messages restants
+});</pre>
 </div>
 
-<h3>Demo Checklist</h3>
-<ol>
-  <li>Open <code>http://localhost/relay/public</code> — dark mode login page.</li>
-  <li>Register two accounts in separate browser windows/tabs.</li>
-  <li>As User A, click User B in the sidebar → opens private conversation.</li>
-  <li>Send a message → it appears in User B's tab within 2 seconds.</li>
-  <li>Attach an image using the paperclip button — it uploads and displays inline.</li>
-  <li>Use the GIF button to search and send a GIF.</li>
-  <li>Click NOVA in the navbar → show the AI chat, send a message.</li>
-  <li>As User A, send a friend request to User B. As User B, accept it.</li>
-  <li>Toggle dark/light mode — preference is saved on reload.</li>
-  <li>Switch language to French → entire interface switches.</li>
-  <li>Go to phpMyAdmin → show <code>utilisateurs</code>, change role to <code>admin</code> → show admin panel at <code>/admin</code>.</li>
-  <li>Show the MERISE diagrams in <code>docs/MERISE.md</code>.</li>
-</ol>
-</section>
-
-</main>
+<div id="pane-admin_php" class="d-none">
+  <h2><i class="bi bi-shield-check me-2"></i><span class="file-tag">admin.php</span></h2>
+  <p class="text-muted">Tableau de bord administrateur.</p>
+  <div class="info-card"><code>requireAdmin()</code> est appelé en début de page. Si l'utilisateur n'est pas admin, il reçoit une erreur 403 — il ne peut même pas voir la page.</div>
+  <h3>Fonctionnalités</h3>
+  <ul>
+    <li>Statistiques : nombre d'utilisateurs, messages, conversations</li>
+    <li>Tableau des utilisateurs avec rôle, date d'inscription, utilisation NOVA</li>
+    <li>Changer le rôle (user ↔ admin) — sauf son propre compte</li>
+    <li>Supprimer un utilisateur — sauf son propre compte</li>
+  </ul>
 </div>
 
+<div id="pane-style_css" class="d-none">
+  <h2><i class="bi bi-palette-fill me-2"></i><span class="file-tag">assets/style.css</span></h2>
+  <p class="text-muted">Styles CSS personnalisés (Bootstrap gère le reste via CDN).</p>
+  <table class="table"><thead><tr><th>Classe</th><th>Rôle</th></tr></thead><tbody>
+    <tr><td><code>.bubble-mine</code></td><td>Bulle de message envoyé (fond indigo)</td></tr>
+    <tr><td><code>.bubble-theirs</code></td><td>Bulle de message reçu (gris / bleu foncé en dark)</td></tr>
+    <tr><td><code>.avatar-circle</code></td><td>Cercle avec initiales (36px, border-radius 50%)</td></tr>
+    <tr><td><code>.avatar-0</code> à <code>.avatar-4</code></td><td>5 couleurs de fond selon <code>id % 5</code></td></tr>
+    <tr><td><code>.conv-item</code></td><td>Ligne dans la liste des conversations</td></tr>
+    <tr><td><code>.gif-grid</code></td><td>Grille 3 colonnes pour les résultats GIPHY</td></tr>
+    <tr><td><code>.typing-dot</code></td><td>Animation "NOVA est en train d'écrire"</td></tr>
+  </tbody></table>
+</div>
+
+<div id="pane-app_js" class="d-none">
+  <h2><i class="bi bi-lightning-fill me-2"></i><span class="file-tag">assets/app.js</span></h2>
+  <p class="text-muted">JavaScript principal — 5 sections distinctes.</p>
+  <table class="table"><thead><tr><th>Section</th><th>Fonctionnalité</th><th>Pages</th></tr></thead><tbody>
+    <tr><td><code>initTheme()</code></td><td>Thème sombre/clair via localStorage</td><td>Toutes</td></tr>
+    <tr><td><code>initPolling()</code></td><td>Appelle <code>poll_messages.php</code> toutes les 2s</td><td>conversation.php</td></tr>
+    <tr><td><code>initChatInput()</code></td><td>Textarea auto-resize, prévisualisation fichier</td><td>conversation.php</td></tr>
+    <tr><td><code>initGiphy()</code></td><td>Recherche GIFs, insertion dans formulaire</td><td>conversation.php</td></tr>
+    <tr><td><code>initNova()</code></td><td>AJAX POST vers nova.php, affichage réponses</td><td>nova.php</td></tr>
+  </tbody></table>
+</div>
+
+<div id="pane-htaccess" class="d-none">
+  <h2><i class="bi bi-lock-fill me-2"></i><span class="file-tag">.htaccess</span></h2>
+  <p class="text-muted">Configuration Apache pour XAMPP.</p>
+  <ul>
+    <li><code>Options -Indexes</code> : empêche d'afficher la liste des fichiers d'un dossier</li>
+    <li>Bloque l'accès direct à <code>config.php</code>, <code>db.php</code>, <code>classes.php</code>, etc.</li>
+    <li>Empêche l'exécution de PHP dans le dossier <code>uploads/</code></li>
+    <li>Ajoute des en-têtes de sécurité HTTP (<code>X-Frame-Options</code>, etc.)</li>
+  </ul>
+</div>
+
+<div id="pane-database_sql" class="d-none">
+  <h2><i class="bi bi-table me-2"></i><span class="file-tag">database.sql</span></h2>
+  <p class="text-muted">Schéma SQL complet de la base de données.</p>
+  <p>Contient la création de 5 tables :</p>
+  <table class="table"><thead><tr><th>Table</th><th>Rôle</th><th>Clé</th></tr></thead><tbody>
+    <tr><td><code>utilisateurs</code></td><td>Comptes utilisateurs</td><td>PK: id, UNIQUE: email</td></tr>
+    <tr><td><code>conversations</code></td><td>Conversations privées et groupes</td><td>PK: id</td></tr>
+    <tr><td><code>conversation_user</code></td><td>Table pivot — qui est dans quelle conv</td><td>PK: id, FK: conv_id + user_id</td></tr>
+    <tr><td><code>messages</code></td><td>Tous les messages envoyés</td><td>PK: id, FK: conv_id, user_id</td></tr>
+    <tr><td><code>friend_requests</code></td><td>Demandes d'amitié</td><td>PK: id, FK: sender_id, receiver_id</td></tr>
+  </tbody></table>
+  <div class="info-card">Pour l'utiliser : phpMyAdmin → Importer → Choisir database.sql → Exécuter</div>
+</div>
+
+<div id="pane-merise" class="d-none">
+  <h2><i class="bi bi-diagram-3-fill me-2"></i><span class="file-tag">docs/MERISE.md</span></h2>
+  <p class="text-muted">Conception MERISE 2 complète du projet.</p>
+  <p>Ce fichier contient :</p>
+  <ul>
+    <li><strong>Dictionnaire de données</strong> : toutes les colonnes, types, contraintes</li>
+    <li><strong>Règles de gestion</strong> (22 règles)</li>
+    <li><strong>MCD</strong> — Modèle Conceptuel des Données : entités et associations</li>
+    <li><strong>MLD</strong> — Modèle Logique des Données : tables et clés étrangères</li>
+    <li><strong>MPD</strong> — Modèle Physique des Données : SQL exact</li>
+    <li><strong>MCT</strong> — Modèle Conceptuel des Traitements : 6 traitements</li>
+    <li><strong>MOT</strong> — Modèle Organisationnel des Traitements : acteurs et séquences</li>
+    <li><strong>Diagramme UML de classes</strong></li>
+    <li><strong>Diagrammes de séquence</strong> (connexion, envoi de message)</li>
+  </ul>
+  <p><a href="docs/MERISE.md" class="btn btn-sm btn-outline-primary" target="_blank">Ouvrir MERISE.md</a></p>
+</div>
+
+<div id="pane-file_guide" class="d-none">
+  <h2><i class="bi bi-file-text-fill me-2"></i><span class="file-tag">docs/FILE_GUIDE.md</span></h2>
+  <p class="text-muted">Documentation exhaustive de chaque fichier.</p>
+  <p>Explique pour chaque fichier : sa localisation, son rôle, pourquoi il existe, qui l'utilise, ses fonctions importantes.</p>
+  <p><a href="docs/FILE_GUIDE.md" class="btn btn-sm btn-outline-primary" target="_blank">Ouvrir FILE_GUIDE.md</a></p>
+</div>
+
+<!-- Stubs for remaining panes -->
+<div id="pane-config_example" class="d-none"><h2><span class="file-tag">config.example.php</span></h2><p>Modèle vide de <code>config.php</code> publié sur GitHub. Copiez-le et renommez-le <code>config.php</code> lors de l'installation. Contient les mêmes clés que <code>config.php</code> mais avec des valeurs vides.</p></div>
+<div id="pane-logout_php" class="d-none"><h2><span class="file-tag">logout.php</span></h2><p>Vérifie le CSRF, vide <code>$_SESSION</code>, supprime le cookie de session, appelle <code>session_destroy()</code>, puis redirige vers <code>login.php</code>.</p></div>
+<div id="pane-index_php" class="d-none"><h2><span class="file-tag">index.php</span></h2><p>Point d'entrée de l'application. Vérifie si l'utilisateur est connecté et redirige vers <code>chat.php</code> ou <code>login.php</code>. Ne contient pas de HTML.</p></div>
+<div id="pane-chat_php" class="d-none"><h2><span class="file-tag">chat.php</span></h2><p>Page principale. Colonne gauche : liste des conversations. Colonne droite : liste des utilisateurs avec boutons ami/message, demandes d'amitié en attente. Charge 5 sources de données depuis la BD.</p></div>
+<div id="pane-settings_php" class="d-none"><h2><span class="file-tag">settings.php</span></h2><p>Paramètres du compte. Deux actions POST : <code>change_password</code> (vérifie l'ancien, hache le nouveau) et <code>delete_account</code> (vérifie le mot de passe, supprime le compte, déconnecte).</p></div>
+<div id="pane-send_message_php" class="d-none"><h2><span class="file-tag">send_message.php</span></h2><p>Traite l'envoi d'un message. 3 cas : fichier uploadé → <code>handleUpload()</code>, GIF → valide URL, texte → valide longueur. Crée un objet <code>new Message()</code> et appelle <code>insertMessage()</code>. Ne génère pas de HTML.</p></div>
+<div id="pane-create_group_php" class="d-none"><h2><span class="file-tag">create_group.php</span></h2><p>Formulaire de création de groupe. Valide le nom et les membres. Crée un objet <code>new Conversation('group', $titre)</code>, l'insère, puis ajoute les membres avec <code>Conversation::addMembers()</code>.</p></div>
+<div id="pane-friends_php" class="d-none"><h2><span class="file-tag">friends.php</span></h2><p>Gère 5 actions POST (send, accept, decline, remove, message) et affiche la liste des amis en GET. Utilise toutes les méthodes statiques de la classe <code>FriendRequest</code>.</p></div>
+<div id="pane-giphy_php" class="d-none"><h2><span class="file-tag">giphy.php</span></h2><p>Proxy côté serveur pour GIPHY. JavaScript appelle <code>giphy.php?q=terme</code>, qui appelle l'API GIPHY avec la clé secrète et retourne le JSON des résultats. La clé API n'est jamais visible côté client.</p></div>
+<div id="pane-download_php" class="d-none"><h2><span class="file-tag">download.php</span></h2><p>Sert les fichiers uploadés de manière sécurisée. Vérifie l'authentification, utilise <code>basename()</code> contre la traversée de chemin, vérifie le MIME type réel. Envoie le fichier avec <code>readfile()</code>.</p></div>
+<div id="pane-translations_php" class="d-none"><h2><span class="file-tag">translations.php</span></h2><p>Tableau PHP à deux niveaux : langue → clé → valeur. Utilisé via <code>t('clé')</code> partout dans l'application. Contient le français, l'anglais et l'arabe (avec support RTL).</p></div>
+<div id="pane-gitignore" class="d-none"><h2><span class="file-tag">.gitignore</span></h2><p>Liste les fichiers exclus de Git : <code>config.php</code> (clés API), <code>uploads/*</code> (fichiers utilisateurs). Le fichier <code>uploads/.gitkeep</code> est inclus pour que le dossier vide soit suivi.</p></div>
+
+</div><!-- /content -->
+</div><!-- /d-flex -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// ════════════════════════════════════════════════════════
-// File Explorer Data — generated from actual repository
-// ════════════════════════════════════════════════════════
-const FILES = [
-  { path: ".env", badge: "config", desc: "Local environment configuration. Contains DB credentials, API keys, app key. NEVER committed to git. Each developer has their own version. This is the most important file to get right for local setup." },
-  { path: ".env.example", badge: "config", desc: "Template for .env. Contains the variable names with placeholder values. This IS committed to git so new developers know what to configure." },
-  { path: ".gitignore", badge: "config", desc: "Tells git which files to ignore. Key exclusions: .env (secrets), vendor/ (Composer packages, too large), storage/logs/*.log (runtime logs), public/storage (symlink, regenerated by artisan)." },
-  { path: ".gitattributes", badge: "config", desc: "Git line-ending settings. Ensures consistent line endings between Windows and Linux — prevents whitespace-only diffs." },
-  { path: ".editorconfig", badge: "config", desc: "Code style settings for editors (indent style, line endings). Has no effect on the running application." },
-  { path: "artisan", badge: "config", desc: "Laravel's command-line tool entry point. Run as: php artisan [command]. Examples: php artisan migrate, php artisan route:list, php artisan tinker. This is a PHP file, not an executable." },
-  { path: "composer.json", badge: "config", desc: "PHP dependency manifest. Lists required packages (laravel/framework etc.) and Composer scripts. Run 'composer install' to install everything listed here." },
-  { path: "composer.lock", badge: "config", desc: "Locks exact package versions. Ensures every developer installs the same versions. Do not edit manually — updated by 'composer update'." },
-  { path: "phpunit.xml", badge: "config", desc: "PHPUnit test configuration. Defines which test directories to scan, database connection for testing (uses SQLite in memory), and environment variables for tests." },
-  { path: "app.yaml", badge: "config", desc: "Wasmer Edge deployment configuration. Defines environment variables and app name for the Wasmer hosting platform." },
-  { path: "wasmer.toml", badge: "config", desc: "Wasmer runtime configuration. Tells Wasmer how to run the PHP application." },
-  { path: "README.md", badge: "config", desc: "Project documentation for GitHub. Explains what the project is, how to install it, and links to MERISE docs." },
-  { path: "project-guide.html", badge: "config", desc: "This file. A standalone interactive guide to the entire project. Open in a browser to explore." },
+// Active pane
+var currentPane = 'welcome';
 
-  { path: "public/index.php", badge: "config", desc: "Laravel's HTTP entry point. Every web request arrives here first. It loads the autoloader and boots the framework. You never edit this file." },
-  { path: "public/.htaccess", badge: "config", desc: "Apache rewrite rules. Redirects all requests to index.php except for real files (CSS, JS, images). Required for Laravel routing to work on Apache/XAMPP." },
-  { path: "public/css/app.css", badge: "view", desc: "Custom CSS on top of Bootstrap. Contains: message bubble styles, avatar circles, conversation list rows, GIF grid, typing animation dots." },
-  { path: "public/js/app.js", badge: "view", desc: "Global JavaScript. Only does one thing: saves/restores the dark/light mode preference using localStorage and toggles data-bs-theme on the html element." },
-  { path: "public/robots.txt", badge: "config", desc: "Instructions for search engine crawlers. Tells them not to index private routes like /conversations, /bot, /admin. Keeps chat content out of search results." },
-  { path: "public/sitemap.xml", badge: "config", desc: "Lists public URLs for search engines: /, /login, /register. Used by Google to find indexable pages." },
-  { path: "public/llms.txt", badge: "config", desc: "Guidance for AI crawlers (similar to robots.txt but for LLMs). Describes what the site is and what not to index." },
+function show(id) {
+  // Hide current
+  var prev = document.getElementById('pane-' + currentPane);
+  if (prev) prev.classList.add('d-none');
 
-  { path: "routes/web.php", badge: "route", desc: "All 28 URL routes. Organized in groups: guest-only (login/register), auth-required (all chat routes), and open (language switcher). The order of routes matters — specific routes must come before wildcard routes like /conversations/{id}." },
-  { path: "routes/console.php", badge: "route", desc: "Defines artisan console commands. Currently empty (no custom commands defined)." },
+  // Remove active from all buttons
+  document.querySelectorAll('.file-btn').forEach(function(b) { b.classList.remove('active'); });
 
-  { path: "app/Http/Controllers/AuthController.php", badge: "controller", desc: "Handles register, login, logout. register() validates input, creates Utilisateur, starts session. login() uses Auth::attempt() to verify password hash. logout() destroys session." },
-  { path: "app/Http/Controllers/ConversationController.php", badge: "controller", desc: "Handles conversation listing, creation, and display. index() loads all conversations with eager-loaded messages and users. storePrivate() checks for existing conversation between two users to avoid duplicates. show() uses findOrFail through the user's own conversations for authorization." },
-  { path: "app/Http/Controllers/MessageController.php", badge: "controller", desc: "Handles sending and polling messages. store() handles text, GIF, and file uploads. poll() returns JSON of messages newer than a given timestamp — this is what the JavaScript calls every 2 seconds." },
-  { path: "app/Http/Controllers/BotController.php", badge: "controller", desc: "Handles NOVA AI chat. show() displays the bot page. chat() receives a message via POST, calls NovaService, saves both messages (user and bot reply), returns JSON." },
-  { path: "app/Http/Controllers/GiphyController.php", badge: "controller", desc: "Proxies GIF searches to GIPHY. The browser calls /giphy/search?q=cats, this controller calls the GIPHY API with the secret key (which never reaches the browser), and returns the URLs." },
-  { path: "app/Http/Controllers/FriendController.php", badge: "controller", desc: "Handles friend requests. send(), accept(), decline(), remove(). Each method has an authorization check to ensure only the right user can perform each action." },
-  { path: "app/Http/Controllers/AdminController.php", badge: "controller", desc: "Admin panel: user list with stats, role toggle (user ↔ admin), user deletion. Every method calls requireAdmin() which aborts with 403 if the current user is not an admin." },
-  { path: "app/Http/Controllers/LanguageController.php", badge: "controller", desc: "Sets the language. Accepts 'en', 'fr', or 'ar', stores in session. The SetLocale middleware reads this session value on every request." },
+  // Show new
+  var next = document.getElementById('pane-' + id);
+  if (next) {
+    next.classList.remove('d-none');
+    currentPane = id;
+  }
 
-  { path: "app/Http/Middleware/SetLocale.php", badge: "middleware", desc: "Runs on every web request. Reads session('locale') and calls app()->setLocale(). This makes __('app.login') return the correct translation for the user's chosen language." },
-
-  { path: "app/Models/Utilisateur.php", badge: "model", desc: "The user model. Extends Laravel's Authenticatable. Has full_name and initials accessors. Relationships: belongsToMany conversations, hasMany messages, hasMany sentFriendRequests, hasMany receivedFriendRequests. Bot helpers: canUseBot(), botMessagesRemaining(), incrementBotUsage()." },
-  { path: "app/Models/Conversation.php", badge: "model", desc: "Represents a chat thread. belongsToMany users, hasMany messages, hasOne latestMessage. getDisplayName() returns the other user's name for private chats and the titre for groups. getOtherUser() returns the other participant in a private chat." },
-  { path: "app/Models/Message.php", badge: "model", desc: "One message. isGif(), isMedia(), isBot() helper methods. mediaUrl() returns the public URL for uploaded files. belongsTo utilisateur (nullable — NULL means bot), belongsTo conversation." },
-  { path: "app/Models/FriendRequest.php", badge: "model", desc: "A friend request. isPending(), isAccepted() helpers. belongsTo sender (Utilisateur), belongsTo receiver (Utilisateur)." },
-
-  { path: "app/Services/GiphyService.php", badge: "service", desc: "Wraps the GIPHY API. search() calls api.giphy.com with the API key (from config), returns array of {url, preview} objects. Returns [] if key is missing or request fails." },
-  { path: "app/Services/NovaService.php", badge: "service", desc: "Wraps the OpenRouter AI API. chat() sends the message with conversation history to the LLM and returns the reply string. sanitize() strips prompt injection attempts. errorMessage() returns friendly messages for HTTP error codes. Currently uses liquid/lfm-3-1.7b:free model." },
-
-  { path: "app/Providers/AppServiceProvider.php", badge: "config", desc: "Laravel service provider. Currently intentionally empty. Previously had auto-migration code that caused the Wasmer SQLite crash — that code was removed. Migrations must be run manually." },
-
-  { path: "bootstrap/app.php", badge: "config", desc: "Application bootstrap. Creates the Laravel application, registers middleware (including SetLocale), registers exception handlers. This file is loaded first by index.php." },
-  { path: "bootstrap/providers.php", badge: "config", desc: "Lists service providers to load: just AppServiceProvider." },
-
-  { path: "config/app.php", badge: "config", desc: "Core app settings: name, URL, locale (default: en), timezone. The locale setting controls which lang/ file is used by default." },
-  { path: "config/auth.php", badge: "config", desc: "Authentication settings. The 'users' provider points to App\\Models\\Utilisateur::class — this tells Laravel to use our custom user table (utilisateurs) instead of the default users table." },
-  { path: "config/cache.php", badge: "config", desc: "Cache configuration. Default is 'file' (changed from 'database' to fix the Wasmer build crash). File cache stores cache entries in storage/framework/cache/ — no database needed." },
-  { path: "config/database.php", badge: "config", desc: "Database connections. Default changed from 'sqlite' to 'mysql' to fix the Wasmer crash. Contains connection settings for MySQL, SQLite, PostgreSQL, SQL Server." },
-  { path: "config/services.php", badge: "config", desc: "Third-party API keys read from .env. Contains giphy.key and openrouter.key. Code reads: config('services.giphy.key') instead of env() directly — better for caching." },
-  { path: "config/session.php", badge: "config", desc: "Session settings. Driver is 'file' (from .env SESSION_DRIVER). Sessions stored in storage/framework/sessions/. Lifetime is 120 minutes." },
-  { path: "config/filesystems.php", badge: "config", desc: "File storage settings. The 'public' disk maps to storage/app/public/ and is accessible via public/storage/ after running artisan storage:link." },
-
-  { path: "database/migrations/2024_01_01_000001_create_utilisateurs_table.php", badge: "migration", desc: "Creates the utilisateurs table with: id, nom, prenom, email (UNIQUE), password, role (enum), avatar, bot_messages_used, remember_token, timestamps." },
-  { path: "database/migrations/2024_01_01_000002_create_conversations_table.php", badge: "migration", desc: "Creates conversations table: id, titre (nullable), type (enum private/group), timestamps." },
-  { path: "database/migrations/2024_01_01_000003_create_conversation_user_table.php", badge: "migration", desc: "Creates the pivot table linking users to conversations: (conversation_id, user_id) composite PK, rejoint_le timestamp, two FKs with CASCADE delete." },
-  { path: "database/migrations/2024_01_01_000004_create_messages_table.php", badge: "migration", desc: "Creates messages table: id, contenu, type (enum text/gif/media), envoye_le, user_id FK (nullable for bot), conversation_id FK, timestamps." },
-  { path: "database/migrations/2024_01_02_000001_add_bot_messages_to_utilisateurs.php", badge: "migration", desc: "Adds bot_messages_used column (INT UNSIGNED DEFAULT 0) to utilisateurs." },
-  { path: "database/migrations/2024_01_02_000002_add_media_to_messages.php", badge: "migration", desc: "Adds media_path and media_type columns to messages. Also expands the type enum to include 'media'." },
-  { path: "database/migrations/2024_01_02_000003_create_friend_requests_table.php", badge: "migration", desc: "Creates friend_requests table: id, sender_id FK, receiver_id FK, status (enum pending/accepted/declined), UNIQUE(sender_id, receiver_id), timestamps." },
-  { path: "database/migrations/2024_01_03_000001_make_messages_user_id_nullable.php", badge: "migration", desc: "Makes messages.user_id nullable. This was needed so bot messages (NOVA replies) can be stored with user_id = NULL instead of a fake user_id = 0. Queries information_schema to safely find and drop the FK before modifying the column." },
-
-  { path: "lang/en/app.php", badge: "config", desc: "English translation strings. All text shown in the UI is here. Keys like 'login', 'send', 'nova_welcome' etc. Used via __('app.login') in Blade templates." },
-  { path: "lang/fr/app.php", badge: "config", desc: "French translations. Same keys as en/app.php but French values." },
-  { path: "lang/ar/app.php", badge: "config", desc: "Arabic translations. When Arabic is selected, the layout also switches to RTL using bootstrap.rtl.min.css." },
-
-  { path: "resources/views/layouts/app.blade.php", badge: "view", desc: "Main layout for authenticated pages. Contains: Bootstrap CDN links, navbar with NOVA/language/theme buttons, flash messages, @yield('content') placeholder, Bootstrap JS, app.js." },
-  { path: "resources/views/layouts/guest.blade.php", badge: "view", desc: "Layout for login/register pages. Gradient background, centered card, language switcher in corner." },
-  { path: "resources/views/auth/login.blade.php", badge: "view", desc: "Login form. Email + password fields, remember me checkbox, link to register. Uses @error() to show validation errors." },
-  { path: "resources/views/auth/register.blade.php", badge: "view", desc: "Registration form. First name, last name, email, password, confirm password. Same error handling pattern." },
-  { path: "resources/views/conversations/index.blade.php", badge: "view", desc: "Main conversations page. Left column: conversation list + pending friend requests. Right column: friends list + all users with Message/Add Friend buttons." },
-  { path: "resources/views/conversations/show.blade.php", badge: "view", desc: "Chat view. The largest view file. Contains: chat header, scrollable message area, file upload/GIF input bar, GIF search modal, polling JavaScript (setInterval), message bubble builder function." },
-  { path: "resources/views/conversations/create-private.blade.php", badge: "view", desc: "List of users to start a private chat with. Each row is a form that POSTs to /conversations/private." },
-  { path: "resources/views/conversations/create-group.blade.php", badge: "view", desc: "Group creation form. Group name input + checkbox list of users." },
-  { path: "resources/views/bot/show.blade.php", badge: "view", desc: "NOVA bot chat page. Shows conversation history, welcome bubble (only on empty conversation), input form. Uses fetch() to submit messages as JSON and receives JSON response — no page reload." },
-  { path: "resources/views/admin/index.blade.php", badge: "view", desc: "Admin panel. Stats cards (user count, message count, conversation count). User table with role badge, toggle-role and delete buttons." },
-  { path: "resources/views/welcome.blade.php", badge: "view", desc: "Fallback page. Redirects to / which redirects to login or conversations. Never actually shown." },
-
-  { path: "docs/MERISE.md", badge: "config", desc: "MERISE 2 conception documentation: Business Rules, MCD, MLD, Data Dictionary, MCT, MOT. Based on the actual database migrations and application behavior." },
-  { path: "tests/Feature/ExampleTest.php", badge: "config", desc: "Default Laravel example test. Only checks that the application returns HTTP 200. Not a meaningful test of RELAY features." },
-  { path: "tests/Unit/ExampleTest.php", badge: "config", desc: "Default unit test. Checks that true equals true. Placeholder." },
-  { path: "tests/TestCase.php", badge: "config", desc: "Base test class. All feature and unit tests extend this." },
-];
-
-// Build the tree
-function buildExplorer() {
-  const tree = {};
-  FILES.forEach(f => {
-    const parts = f.path.split('/');
-    let node = tree;
-    for (let i = 0; i < parts.length - 1; i++) {
-      if (!node[parts[i]]) node[parts[i]] = { _children: {} };
-      node = node[parts[i]]._children;
-    }
-    const fname = parts[parts.length - 1];
-    node[fname] = { _file: f };
+  // Mark button active
+  var btns = document.querySelectorAll('.file-btn');
+  btns.forEach(function(b) {
+    if (b.getAttribute('onclick') === "show('" + id + "')") b.classList.add('active');
   });
-  return tree;
+
+  // Scroll content to top
+  document.getElementById('content').scrollTop = 0;
 }
 
-function renderTree(node, prefix) {
-  const frag = document.createDocumentFragment();
-  const sorted = Object.keys(node).sort((a, b) => {
-    const aIsDir = node[a]._children !== undefined;
-    const bIsDir = node[b]._children !== undefined;
-    if (aIsDir !== bIsDir) return aIsDir ? -1 : 1;
-    return a.localeCompare(b);
-  });
-  sorted.forEach(key => {
-    const item = node[key];
-    const fullPath = prefix ? prefix + '/' + key : key;
-    if (item._children) {
-      const folder = document.createElement('div');
-      folder.className = 'tree-node tree-folder';
-      folder.dataset.path = fullPath;
-      const label = document.createElement('div');
-      label.className = 'tree-label';
-      label.textContent = '📁 ' + key;
-      label.addEventListener('click', () => folder.classList.toggle('open'));
-      const children = document.createElement('div');
-      children.className = 'tree-children';
-      children.appendChild(renderTree(item._children, fullPath));
-      folder.appendChild(label);
-      folder.appendChild(children);
-      frag.appendChild(folder);
-    } else if (item._file) {
-      const fileEl = document.createElement('div');
-      fileEl.className = 'tree-node tree-file';
-      fileEl.dataset.path = fullPath;
-      fileEl.innerHTML = `<span class="badge ${item._file.badge}">${item._file.badge}</span> <span class="filename">${key}</span>`;
-      fileEl.addEventListener('click', () => showDetail(item._file, fullPath));
-      frag.appendChild(fileEl);
-    }
-  });
-  return frag;
+// Theme toggle
+function toggleTheme() {
+  var current = document.documentElement.getAttribute('data-bs-theme');
+  var next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-bs-theme', next);
+  localStorage.setItem('relay-theme', next);
+  document.getElementById('theme-icon').className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
 }
 
-function showDetail(file, path) {
-  const d = document.getElementById('file-detail');
-  d.innerHTML = `<h4>📄 ${path} <span class="badge ${file.badge}">${file.badge}</span></h4><p>${file.desc}</p>`;
-  d.classList.add('visible');
-  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function setupSearch() {
-  const input = document.getElementById('file-search');
-  input.addEventListener('input', () => {
-    const q = input.value.toLowerCase();
-    document.querySelectorAll('.tree-file').forEach(el => {
-      const p = el.dataset.path.toLowerCase();
-      const match = p.includes(q);
-      el.style.display = match ? '' : 'none';
-      if (match && q) {
-        let parent = el.parentElement;
-        while (parent && parent.id !== 'explorer') {
-          if (parent.classList.contains('tree-folder')) parent.classList.add('open');
-          parent = parent.parentElement;
-        }
-      }
-    });
-    if (!q) {
-      document.querySelectorAll('.tree-folder').forEach(el => el.classList.remove('open'));
-    }
-  });
-}
-
-// Init
-const explorerEl = document.getElementById('explorer');
-const tree = buildExplorer();
-explorerEl.appendChild(renderTree(tree, ''));
-setupSearch();
-
-// Sidebar active state
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('nav.sidebar a');
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
-  navLinks.forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
-  });
-}, { passive: true });
+// Apply saved theme
+(function() {
+  var t = localStorage.getItem('relay-theme') || 'dark';
+  document.documentElement.setAttribute('data-bs-theme', t);
+  var icon = document.getElementById('theme-icon');
+  if (icon) icon.className = t === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+})();
 </script>
 </body>
 </html>

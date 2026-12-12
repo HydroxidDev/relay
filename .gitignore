@@ -1,38 +1,27 @@
-# PHP dependencies — installed by 'composer install', not tracked
-/vendor/
+# ============================================================
+#  RELAY — .gitignore
+#  Fichiers à NE PAS inclure dans le dépôt Git.
+#  Ces fichiers sont soit sensibles (clés API, mots de passe)
+#  soit spécifiques à votre machine locale.
+# ============================================================
 
-# JavaScript dependencies — not used (no npm build), listed as safety
-/node_modules/
+# Configuration locale avec vos vraies clés API et mots de passe
+# JAMAIS publié sur GitHub
+config.php
 
-# Environment file — CONTAINS REAL SECRETS, never commit
-.env
-.env.backup
-.env.production
+# Fichiers uploadés par les utilisateurs
+# Ces fichiers peuvent être volumineux et ne font pas partie du code
+uploads/*
+!uploads/.gitkeep
 
-# Uploaded user files — stored locally, not part of source code
-/storage/app/public/uploads/*
-!storage/app/public/uploads/.gitkeep
-
-# Laravel generated/runtime files
-/public/storage
-/public/hot
-/storage/*.key
-/storage/logs/*.log
-/storage/framework/cache/data/*
-/storage/framework/sessions/*
-/storage/framework/views/*
-
-# PHP test cache
-/.phpunit.cache
-
-# OS and editor files
-.DS_Store
+# Fichiers temporaires Windows
 Thumbs.db
-.idea/
+desktop.ini
+
+# Fichiers IDE
 .vscode/
+.idea/
+*.swp
 
-# Keep empty directory markers
-!.gitkeep
-
-# NOTE: project-guide.html and docs/ are intentionally NOT ignored.
-# They are project documentation that should be version-controlled.
+# Logs
+*.log

@@ -1,0 +1,180 @@
+/* =====================================================
+   RELAY — Feuille de style principale (assets/style.css)
+   Bootstrap gère la mise en page. On n'ajoute que ce qu'il ne fait pas.
+   ===================================================== */
+
+/* ── Zone de messages scrollable ── */
+#messages-container {
+    height: calc(100vh - 160px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    background-color: var(--bs-body-bg);
+}
+
+/* ── Ligne de message (flex container) ── */
+.msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.4rem;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+/* ── Wrapper du contenu (entre l'avatar et la bulle) ──
+   min-width: 0 est le correctif clé pour Bootstrap flex :
+   sans ça, les enfants flex ne rétrécissent pas en dessous
+   de la taille de leur contenu.
+── */
+.msg-wrap {
+    min-width: 0;
+    max-width: 70%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Bulles de messages ──
+   display: inline-block + align-self → la bulle ne prend que
+   la largeur de son texte, pas toute la zone.
+   overflow-wrap: anywhere → coupe les mots très longs.
+── */
+.bubble-mine,
+.bubble-theirs {
+    display: inline-block;
+    align-self: flex-end;
+    padding: 0.5rem 0.9rem;
+    border-radius: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    max-width: 100%;
+}
+
+.bubble-mine {
+    background-color: #4f46e5;   /* Indigo — couleur principale RELAY */
+    color: #fff;
+    border-radius: 1rem 1rem 0.2rem 1rem;
+    align-self: flex-end;
+}
+
+.bubble-theirs {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    border-radius: 1rem 1rem 1rem 0.2rem;
+    align-self: flex-start;
+}
+
+/* Mode sombre : bulle des autres en bleu très foncé */
+[data-bs-theme="dark"] .bubble-theirs {
+    background-color: #1e293b;
+    color: #e2e8f0;
+}
+
+/* ── Horodatage des messages ── */
+.msg-time {
+    font-size: 0.72rem;
+    color: var(--bs-secondary-color);
+    margin-top: 0.2rem;
+    padding: 0 0.2rem;
+}
+
+/* ── Bulle GIF ── */
+.bubble-gif img {
+    max-width: 220px;
+    border-radius: 0.75rem;
+    display: block;
+}
+
+/* ── Cercle avatar ──
+   5 couleurs (avatar-0 à avatar-4) correspondant à id % 5
+── */
+.avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: #fff;
+}
+
+.avatar-0 { background-color: #4f46e5; } /* Indigo */
+.avatar-1 { background-color: #7c3aed; } /* Violet */
+.avatar-2 { background-color: #db2777; } /* Rose */
+.avatar-3 { background-color: #0284c7; } /* Bleu */
+.avatar-4 { background-color: #0f766e; } /* Vert */
+
+/* ── Ligne de conversation (liste) ── */
+.conv-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 1px solid var(--bs-border-color);
+    transition: background-color 0.12s;
+}
+.conv-item:hover { background-color: var(--bs-tertiary-bg); color: inherit; }
+.conv-item .conv-name    { font-weight: 600; font-size: 0.9rem; }
+.conv-item .conv-preview {
+    font-size: 0.78rem;
+    opacity: 0.6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Barre d'envoi de message ── */
+#chat-input-bar {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--bs-border-color);
+    background-color: var(--bs-body-bg);
+}
+
+/* ── Grille de recherche GIF ── */
+.gif-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    max-height: 320px;
+    overflow-y: auto;
+}
+.gif-grid img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    transition: opacity 0.12s, transform 0.12s;
+}
+.gif-grid img:hover { opacity: 0.75; transform: scale(1.04); }
+
+/* ── Indicateur "est en train d'écrire" (NOVA) ── */
+.typing-dot {
+    width: 7px; height: 7px;
+    background: #94a3b8;
+    border-radius: 50%;
+    display: inline-block;
+    animation: typingBounce 1.2s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40%           { transform: translateY(-6px); }
+}
+
+/* ── Mobile ── */
+@media (max-width: 576px) {
+    #messages-container { height: calc(100vh - 180px); }
+    .msg-wrap { max-width: 85%; }
+    .gif-grid { grid-template-columns: repeat(2, 1fr); }
+}
