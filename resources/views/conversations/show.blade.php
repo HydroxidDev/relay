@@ -48,7 +48,7 @@
                 </div>
                 @endif
 
-                <div class="{{ $isMine ? 'text-end' : '' }}" style="max-width:70%;">
+                <div class="msg-content {{ $isMine ? 'text-end' : '' }}">
                     @if(!$isMine && $conversation->type === 'group')
                         <small class="text-muted d-block mb-1 ms-1">{{ $msg->utilisateur?->full_name ?? 'NOVA' }}</small>
                     @endif
@@ -74,7 +74,7 @@
                             @endif
                         </div>
                     @else
-                        <div class="{{ $isMine ? 'bubble-mine ms-auto' : 'bubble-theirs' }}">{{ $msg->contenu }}</div>
+                        <div class="{{ $isMine ? 'bubble-mine' : 'bubble-theirs' }}">{{ $msg->contenu }}</div>
                     @endif
 
                     <small class="text-muted d-block mt-1 {{ $isMine ? 'text-end' : '' }} px-1">
@@ -229,7 +229,7 @@
         if (!isMine) {
             html += `<div class="avatar-circle avatar-${theirColor} flex-shrink-0 mb-1" style="width:28px;height:28px;font-size:.65rem;">${esc(msg.initiales)}</div>`;
         }
-        html += `<div class="${isMine ? 'text-end' : ''}" style="max-width:70%;">`;
+        html += `<div class="${isMine ? 'text-end msg-content' : 'msg-content'}">`;
         if (!isMine && IS_GROUP) html += `<small class="text-muted d-block mb-1 ms-1">${esc(msg.auteur)}</small>`;
 
         if (msg.type === 'gif') {
@@ -241,7 +241,7 @@
                 html += `<video controls class="w-100 rounded-3" style="max-height:240px;"><source src="${esc(msg.media_url)}"></video>`;
             }
         } else {
-            html += `<div class="${isMine ? 'bubble-mine ms-auto' : 'bubble-theirs'}">${esc(msg.contenu)}</div>`;
+            html += `<div class="${isMine ? 'bubble-mine' : 'bubble-theirs'}">${esc(msg.contenu)}</div>`;
         }
 
         html += `<small class="text-muted d-block mt-1 ${isMine ? 'text-end' : ''} px-1">${msg.envoye_le_h}</small></div>`;

@@ -14,30 +14,50 @@
     background-color: var(--bs-body-bg);
 }
 
-/* ── Message bubbles ── */
+/* ── Message bubbles ──
+   The key fix: use width: fit-content so the bubble wraps around
+   the text naturally instead of being squeezed into a tiny column.
+   min-width prevents single short words from being broken across lines.
+   white-space: pre-wrap preserves intentional line breaks.
+   overflow-wrap: break-word only breaks in extreme cases (very long URLs).
+── */
 .bubble-mine {
     display: inline-block;
+    width: fit-content;
+    min-width: 2.5rem;
+    max-width: 70%;
     background-color: #4f46e5;
     color: #fff;
     border-radius: 1rem 1rem 0.25rem 1rem;
     padding: 0.5rem 1rem;
-    max-width: 70%;
-    word-break: break-word;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 .bubble-theirs {
     display: inline-block;
+    width: fit-content;
+    min-width: 2.5rem;
+    max-width: 70%;
     background-color: #f1f5f9;
     color: #1e293b;
     border-radius: 1rem 1rem 1rem 0.25rem;
     padding: 0.5rem 1rem;
-    max-width: 70%;
-    word-break: break-word;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 [data-bs-theme="dark"] .bubble-theirs {
     background-color: #1e293b;
     color: #e2e8f0;
+}
+
+/* ── The wrapper div for each message row needs
+   max-width so bubbles don't stretch to 100% ── */
+.msg-content {
+    max-width: 70%;
 }
 
 /* ── GIF bubble ── */
@@ -132,4 +152,5 @@
 @media (max-width: 576px) {
     #messages-container { height: calc(100vh - 180px); }
     .bubble-mine, .bubble-theirs { max-width: 85%; }
+    .msg-content { max-width: 85%; }
 }

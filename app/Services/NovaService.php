@@ -14,7 +14,11 @@ use Illuminate\Support\Facades\Log;
 class NovaService
 {
     private string $apiKey;
-    private string $model = 'meta-llama/llama-3.1-8b-instruct:free';
+    // Which AI model to use via OpenRouter.
+    // liquid/lfm-3-1.7b:free is a free reasoning model that works well for chat.
+    // If it stops working, go to https://openrouter.ai/models, filter ":free",
+    // find a model that returns content (not just reasoning), and update this.
+    private string $model = 'liquid/lfm-3-1.7b:free';
 
     public function __construct()
     {
@@ -63,7 +67,7 @@ class NovaService
             ->post('https://openrouter.ai/api/v1/chat/completions', [
                 'model'       => $this->model,
                 'messages'    => $messages,
-                'max_tokens'  => 300,
+                'max_tokens'  => 500,
                 'temperature' => 0.7,
             ]);
 

@@ -63,9 +63,9 @@
             </div>
             @endif
 
-            <div class="{{ $isMine ? 'text-end' : '' }}">
+            <div class="{{ $isMine ? 'text-end msg-content' : 'msg-content' }}">
                 @if(!$isMine) <small class="text-muted d-block mb-1 ms-1">NOVA</small> @endif
-                <div class="{{ $isMine ? 'bubble-mine ms-auto' : 'bubble-theirs' }}">
+                <div class="{{ $isMine ? 'bubble-mine' : 'bubble-theirs' }}">
                     {!! nl2br(e($msg->contenu)) !!}
                 </div>
                 <small class="text-muted d-block mt-1 {{ $isMine ? 'text-end' : '' }} px-1">
@@ -192,8 +192,8 @@
         const senderName = !isMine ? '<small class="text-muted d-block mb-1 ms-1">NOVA</small>' : '';
         const bubbleCls  = isMine ? 'bubble-mine ms-auto' : 'bubble-theirs';
 
-        w.innerHTML = (isMine ? '' : novaAvatar)
-            + `<div class="${isMine ? 'text-end' : ''}">${senderName}<div class="${bubbleCls}">${esc(text).replace(/\n/g, '<br>')}</div><small class="text-muted d-block mt-1 ${isMine ? 'text-end' : ''} px-1">${time}</small></div>`
+            w.innerHTML = (isMine ? '' : novaAvatar)
+            + `<div class="${isMine ? 'text-end msg-content' : 'msg-content'}">${senderName}<div class="${bubbleCls}">${esc(text).replace(/\n/g, '<br>')}</div><small class="text-muted d-block mt-1 ${isMine ? 'text-end' : ''} px-1">${time}</small></div>`
             + (isMine ? myAvatar : '');
         return w;
     }
