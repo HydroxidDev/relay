@@ -7,17 +7,11 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\GiphyController;
 use App\Http\Controllers\BotController;
 use App\Http\Controllers\FriendController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\AdminController;
 
-/*
-|--------------------------------------------------------------------------
-| RELAY — Web Routes
-|--------------------------------------------------------------------------
-|
-| Root              → redirect to /login or /conversations
-| Guest routes      → /register, /login  (blocked if already logged in)
-| Auth routes       → everything else (blocked if not logged in)
-|
-*/
+// Language switcher — works for both guests and logged-in users
+Route::post('/language', [LanguageController::class, 'set'])->name('language.set');
 
 // Root → smart redirect
 Route::get('/', function () {
@@ -85,9 +79,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/bot/chat', [BotController::class, 'chat'])->name('bot.chat');
 
     // ── Friend requests ───────────────────────────────────────────────────────
-    // All POST — no pages needed, they redirect back with a flash message
     Route::post('/friends/send/{id}',      [FriendController::class, 'send'])->name('friends.send');
     Route::post('/friends/accept/{id}',    [FriendController::class, 'accept'])->name('friends.accept');
     Route::post('/friends/decline/{id}',   [FriendController::class, 'decline'])->name('friends.decline');
     Route::post('/friends/remove/{id}',    [FriendController::class, 'remove'])->name('friends.remove');
+
+    // ── Admin panel ───────────────────────────────────────────────────────────
+    Route::get('/admin',                          [AdminController::class, 'index'])->name('admin.index');
+    Route::post('/admin/users/{id}/toggle-role',  [AdminController::class, 'toggleRole'])->name('admin.toggle-role');
+    Route::post('/admin/users/{id}/delete',       [AdminController::class, 'deleteUser'])->name('admin.delete-user');
 });

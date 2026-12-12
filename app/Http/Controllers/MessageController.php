@@ -104,15 +104,14 @@ class MessageController extends Controller
                 'envoye_le'   => $m->envoye_le->toISOString(),
                 'envoye_le_h' => $m->envoye_le->format('H:i'),
                 'is_mine'     => $m->user_id === $user->id,
-                'auteur'      => $m->utilisateur->full_name,
-                'initiales'   => $m->utilisateur->initials,
+                'auteur'      => $m->utilisateur?->full_name ?? 'NOVA',
+                'initiales'   => $m->utilisateur?->initials ?? '??',
                 'user_id'     => $m->user_id,
             ];
 
-            // Include media URL if this is a file upload message
             if ($m->isMedia()) {
                 $data['media_url']  = $m->mediaUrl();
-                $data['media_type'] = $m->media_type; // 'image' or 'video'
+                $data['media_type'] = $m->media_type;
             }
 
             return $data;

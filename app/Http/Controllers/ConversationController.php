@@ -14,10 +14,10 @@ class ConversationController extends Controller
     {
         $user = Auth::user();
 
-        // Load conversations (skip the bot conversation — shown separately)
+        // Load conversations — skip the bot conversation (shown on /bot page)
         $conversations = $user->conversations()
             ->with(['users', 'latestMessage.utilisateur'])
-            ->where('titre', '!=', '__nova_bot__')
+            ->where('titre', '!=', '__bot__')
             ->orderByDesc('updated_at')
             ->get();
 
@@ -68,7 +68,7 @@ class ConversationController extends Controller
 
         // Cannot start a chat with yourself
         if ((int) $request->user_id === $currentUser->id) {
-            return back()->withErrors(['user_id' => 'Vous ne pouvez pas vous écrire à vous-même.']);
+            return back()->withErrors(['user_id' => __('app.val_cant_self')]);
         }
 
         $otherId = (int) $request->user_id;
