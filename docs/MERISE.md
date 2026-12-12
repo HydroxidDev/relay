@@ -6,6 +6,13 @@ Projet scolaire · PHP natif · MySQL · 3IIR
 
 ## 0. Introduction à MERISE 2
 
+> **Diagrammes visuels (SVG) :** ouvrez `docs/diagrams/index.html` dans votre navigateur pour voir et télécharger tous les diagrammes dessinés.
+> - `docs/diagrams/MCD.svg` — Modèle Conceptuel des Données
+> - `docs/diagrams/MLD.svg` — Modèle Logique des Données  
+> - `docs/diagrams/MCT.svg` — Modèle Conceptuel des Traitements
+> - `docs/diagrams/CVO.svg` — Cycle de Vie des Objets
+> - `docs/diagrams/UML_Classes.svg` — Diagramme UML de classes PHP
+
 MERISE est une méthode française de conception de systèmes d'information.
 Elle sépare strictement les **données** (ce que le système mémorise) des **traitements** (ce que le système fait), et procède par niveaux d'abstraction :
 

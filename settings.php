@@ -7,6 +7,7 @@ require_once 'classes.php';
 require_once 'functions.php';
 
 startSession();
+header('Content-Type: text/html; charset=utf-8');
 requireLogin();
 
 $user   = currentUser();
@@ -17,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = post('action');
 
-    // ── Changer le mot de passe ────────────────────────────
+    
     if ($action === 'change_password') {
 
         $currentPw = $_POST['current_password'] ?? '';
@@ -39,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('settings.php');
         }
 
-    // ── Supprimer le compte ────────────────────────────────
+    
     } elseif ($action === 'delete_account') {
 
         $confirmPw = $_POST['confirm_delete_password'] ?? '';

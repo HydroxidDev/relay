@@ -7,14 +7,15 @@ require_once 'classes.php';
 require_once 'functions.php';
 
 startSession();
+header('Content-Type: text/html; charset=utf-8');
 requireLogin();
 
 $user = currentUser();
 
-// Charger les conversations de l'utilisateur
+// load
 $conversations = Conversation::selectForUser($pdo, $user['id']);
 
-// Charger tous les autres utilisateurs
+// load
 $allUsers = Utilisateur::selectAllExcept($pdo, $user['id']);
 
 // Demandes d'amitié en attente reçues
@@ -88,7 +89,7 @@ $isRtl = $lang === 'ar';
         <?php else: ?>
             <?php foreach ($conversations as $conv): ?>
                 <?php
-                // Déterminer le nom d'affichage
+                // determine
                 if ($conv['type'] === 'private') {
                     // Trouver l'autre membre pour les conversations privées
                     $members = Conversation::getMembers($pdo, $conv['id']);

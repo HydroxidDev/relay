@@ -7,11 +7,12 @@ require_once 'classes.php';
 require_once 'functions.php';
 
 startSession();
+header('Content-Type: text/html; charset=utf-8');
 requireAdmin(); // Vérifie que l'utilisateur est connecté ET admin
 
 $user = currentUser();
 
-// ── Traitement des actions POST ──────────────────────────────
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
 
@@ -46,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('admin.php');
 }
 
-// ── Chargement des données ───────────────────────────────────
+
 $users = Utilisateur::selectAll($pdo);
 
 // Statistiques

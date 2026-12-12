@@ -7,11 +7,12 @@ require_once 'classes.php';
 require_once 'functions.php';
 
 startSession();
+header('Content-Type: text/html; charset=utf-8');
 requireLogin();
 
 $user = currentUser();
 
-// ── Traitement des actions POST ──────────────────────────────
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
 
@@ -49,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Accepter une demande reçue
         case 'accept':
             $requestId = (int)post('request_id');
-            // Charger la demande AVANT de l'accepter pour connaître l'expéditeur
+            // load
             $reqRow = FriendRequest::selectById($pdo, $requestId);
             $accepted = FriendRequest::accept($pdo, $requestId, $user['id']);
             if ($accepted && $reqRow) {
@@ -99,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('chat.php');
 }
 
-// ── Page GET : liste des amis ─────────────────────────────────
+
 $friendIds = FriendRequest::getFriendIds($pdo, $user['id']);
 $friends   = [];
 foreach ($friendIds as $fid) {

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 640" font-family="'Courier New', monospace" font-size="12">
+  <rect width="1020" height="640" fill="#1a1a2e"/>
+  <text x="510" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#4f9ede" font-family="Arial, sans-serif">MLD — Modèle Logique des Données — RELAY</text>
+
+  <!-- UTILISATEURS -->
+  <rect x="20" y="55" width="300" height="210" fill="#0d2235" stroke="#4f9ede" stroke-width="2" rx="3"/>
+  <rect x="20" y="55" width="300" height="24" fill="#4f9ede" rx="3"/>
+  <text x="170" y="72" text-anchor="middle" font-weight="bold" fill="white" font-family="Arial">UTILISATEURS</text>
+  <text x="30" y="97"  fill="#ffa657">PK  id</text>
+  <text x="30" y="113" fill="#c9d1d9">    nom</text>
+  <text x="30" y="129" fill="#c9d1d9">    prenom</text>
+  <text x="30" y="145" fill="#79c0ff">UQ  email</text>
+  <text x="30" y="161" fill="#c9d1d9">    password</text>
+  <text x="30" y="177" fill="#c9d1d9">    role</text>
+  <text x="30" y="193" fill="#c9d1d9">    avatar</text>
+  <text x="30" y="209" fill="#c9d1d9">    bot_messages_used</text>
+  <text x="30" y="225" fill="#c9d1d9">    bot_reset_date</text>
+  <text x="30" y="241" fill="#c9d1d9">    created_at</text>
+  <text x="30" y="257" fill="#c9d1d9">    updated_at</text>
+
+  <!-- CONVERSATIONS -->
+  <rect x="360" y="55" width="280" height="175" fill="#0d2235" stroke="#4f9ede" stroke-width="2" rx="3"/>
+  <rect x="360" y="55" width="280" height="24" fill="#4f9ede" rx="3"/>
+  <text x="500" y="72" text-anchor="middle" font-weight="bold" fill="white" font-family="Arial">CONVERSATIONS</text>
+  <text x="370" y="97"  fill="#ffa657">PK  id</text>
+  <text x="370" y="113" fill="#c9d1d9">    type  ('private'|'group')</text>
+  <text x="370" y="129" fill="#c9d1d9">    titre</text>
+  <text x="370" y="145" fill="#c9d1d9">    created_at</text>
+  <text x="370" y="161" fill="#c9d1d9">    updated_at</text>
+
+  <!-- CONVERSATION_USER pivot -->
+  <rect x="690" y="55" width="310" height="175" fill="#1a2a1a" stroke="#3fb950" stroke-width="2" rx="3"/>
+  <rect x="690" y="55" width="310" height="24" fill="#3fb950" rx="3"/>
+  <text x="845" y="72" text-anchor="middle" font-weight="bold" fill="white" font-family="Arial">CONVERSATION_USER  ← pivot</text>
+  <text x="700" y="97"  fill="#ffa657">PK   id</text>
+  <text x="700" y="113" fill="#79c0ff">FK   conversation_id  → conversations</text>
+  <text x="700" y="129" fill="#79c0ff">FK   user_id          → utilisateurs</text>
+  <text x="700" y="145" fill="#79c0ff">UQ   (conversation_id, user_id)</text>
+  <text x="700" y="161" fill="#c9d1d9">     rejoint_le</text>
+  <text x="700" y="177" fill="#8b949e" font-size="10">CASCADE on both FK deletes</text>
+
+  <!-- MESSAGES -->
+  <rect x="20" y="300" width="310" height="210" fill="#0d2235" stroke="#4f9ede" stroke-width="2" rx="3"/>
+  <rect x="20" y="300" width="310" height="24" fill="#4f9ede" rx="3"/>
+  <text x="175" y="317" text-anchor="middle" font-weight="bold" fill="white" font-family="Arial">MESSAGES</text>
+  <text x="30" y="342" fill="#ffa657">PK  id</text>
+  <text x="30" y="358" fill="#79c0ff">FK  conversation_id  → conversations  CASCADE</text>
+  <text x="30" y="374" fill="#79c0ff">FK  user_id          → utilisateurs   SET NULL</text>
+  <text x="30" y="390" fill="#c9d1d9">    contenu  (TEXT)</text>
+  <text x="30" y="406" fill="#c9d1d9">    type  ('text'|'gif'|'media')</text>
+  <text x="30" y="422" fill="#c9d1d9">    media_path</text>
+  <text x="30" y="438" fill="#c9d1d9">    media_type  ('image'|'video')</text>
+  <text x="30" y="454" fill="#c9d1d9">    envoye_le</text>
+  <text x="30" y="470" fill="#8b949e" font-size="10">INDEX (conversation_id, envoye_le)</text>
+  <text x="30" y="484" fill="#8b949e" font-size="10">user_id nullable → system/bot msgs</text>
+
+  <!-- FRIEND_REQUESTS -->
+  <rect x="370" y="300" width="310" height="175" fill="#0d2235" stroke="#4f9ede" stroke-width="2" rx="3"/>
+  <rect x="370" y="300" width="310" height="24" fill="#4f9ede" rx="3"/>
+  <text x="525" y="317" text-anchor="middle" font-weight="bold" fill="white" font-family="Arial">FRIEND_REQUESTS</text>
+  <text x="380" y="342" fill="#ffa657">PK  id</text>
+  <text x="380" y="358" fill="#79c0ff">FK  sender_id    → utilisateurs  CASCADE</text>
+  <text x="380" y="374" fill="#79c0ff">FK  receiver_id  → utilisateurs  CASCADE</text>
+  <text x="380" y="390" fill="#79c0ff">UQ  (sender_id, receiver_id)</text>
+  <text x="380" y="406" fill="#c9d1d9">    status  ('pending'|'accepted')</text>
+  <text x="380" y="422" fill="#c9d1d9">    created_at</text>
+  <text x="380" y="438" fill="#c9d1d9">    updated_at</text>
+
+  <!-- NOVA_HISTORY -->
+  <rect x="720" y="300" width="280" height="160" fill="#1a2a1a" stroke="#3fb950" stroke-width="2" rx="3"/>
+  <rect x="720" y="300" width="280" height="24" fill="#3fb950" rx="3"/>
+  <text x="860" y="317" text-anchor="middle" font-weight="bold" fill="white" font-family="Arial">NOVA_HISTORY</text>
+  <text x="730" y="342" fill="#ffa657">PK  id</text>
+  <text x="730" y="358" fill="#79c0ff">FK  user_id  → utilisateurs  CASCADE</text>
+  <text x="730" y="374" fill="#c9d1d9">    role  ('user'|'assistant')</text>
+  <text x="730" y="390" fill="#c9d1d9">    content  (TEXT)</text>
+  <text x="730" y="406" fill="#c9d1d9">    created_at</text>
+  <text x="730" y="422" fill="#8b949e" font-size="10">INDEX (user_id, created_at)</text>
+
+  <!-- FK relationship lines -->
+  <!-- conv_user → conversations -->
+  <line x1="640" y1="130" x2="690" y2="130" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <!-- conv_user → utilisateurs -->
+  <line x1="845" y1="230" x2="845" y2="270" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="320" y1="165" x2="845" y2="165" stroke="#3fb950" stroke-width="1" stroke-dasharray="3,2" opacity="0.4"/>
+  <!-- messages → conversations -->
+  <line x1="175" y1="300" x2="175" y2="265" stroke="#79c0ff" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="175" y1="265" x2="500" y2="265" stroke="#79c0ff" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="500" y1="265" x2="500" y2="230" stroke="#79c0ff" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <!-- nova_history → utilisateurs -->
+  <line x1="720" y1="358" x2="690" y2="358" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="690" y1="358" x2="690" y2="270" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="690" y1="270" x2="320" y2="270" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <line x1="320" y1="270" x2="320" y2="209" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+  <!-- Legend -->
+  <rect x="20" y="560" width="980" height="65" fill="#0d1117" rx="4"/>
+  <text x="40" y="580" fill="#ffa657" font-size="12">PK = Primary Key (clé primaire)</text>
+  <text x="40" y="597" fill="#79c0ff" font-size="12">FK = Foreign Key (clé étrangère)</text>
+  <text x="260" y="580" fill="#79c0ff" font-size="12">UQ = Unique constraint</text>
+  <text x="260" y="597" fill="#8b949e" font-size="12">dashed lines = FK relationships</text>
+  <text x="480" y="580" fill="#3fb950" font-size="12">green border = new tables (nova/pivot)</text>
+  <text x="480" y="597" fill="#c9d1d9" font-size="12">CASCADE = delete child rows when parent deleted</text>
+  <text x="800" y="580" fill="#c9d1d9" font-size="12">SET NULL = keep child row,</text>
+  <text x="800" y="597" fill="#c9d1d9" font-size="12">set FK to NULL</text>
+</svg>

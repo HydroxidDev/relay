@@ -7,6 +7,7 @@ require_once 'classes.php';
 require_once 'functions.php';
 
 startSession();
+header('Content-Type: text/html; charset=utf-8');
 requireLogin();
 
 $user   = currentUser();
@@ -23,10 +24,10 @@ if (!$conv) {
     redirect('chat.php');
 }
 
-// Charger les membres
+// load
 $members = Conversation::getMembers($pdo, $convId);
 
-// Déterminer le nom d'affichage
+// determine
 if ($conv['type'] === 'private') {
     $displayName = t('private');
     foreach ($members as $m) {
@@ -39,7 +40,7 @@ if ($conv['type'] === 'private') {
     $displayName = $conv['titre'] ?? t('group');
 }
 
-// Charger tous les messages
+// load
 $messages = Message::selectForConversation($pdo, $convId);
 
 // Dernier timestamp (pour démarrer le polling)
@@ -265,22 +266,21 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Données passées au JavaScript depuis PHP
 var RELAY = {
-    pollUrl:     'poll_messages.php?conversation_id=<?= (int)$convId ?>',
-    giphyUrl:    'giphy.php',
-    isGroup:     <?= $conv['type'] === 'group' ? 'true' : 'false' ?>,
-    myId:        <?= (int)$user['id'] ?>,
-    myInitials:  '<?= e($user['initials']) ?>',
-    myColor:     <?= (int)$user['id'] % 5 ?>,
-    lastTs:      <?= json_encode($lastTimestamp) ?>,
-    gifEnabled:  <?= $gifEnabled ? 'true' : 'false' ?>,
+    pollUrl:    'poll_messages.php?conversation_id=<?= (int)$convId ?>',
+    giphyUrl:   'giphy.php',
+    isGroup:    <?= $conv['type'] === 'group' ? 'true' : 'false' ?>,
+    myId:       <?= (int)$user['id'] ?>,
+    myInitials: <?= json_encode($user['initials']) ?>,
+    myColor:    <?= (int)$user['id'] % 5 ?>,
+    lastTs:     <?= json_encode($lastTimestamp) ?>,
+    gifEnabled: <?= $gifEnabled ? 'true' : 'false' ?>,
     i18n: {
-        gif_no_results:  '<?= e(t('gif_no_results')) ?>',
-        gif_error:       '<?= e(t('gif_error')) ?>',
-        gif_searching:   '<?= e(t('gif_searching')) ?>',
-        gif_selected:    '<?= e(t('gif_selected')) ?>',
-        no_video:        '<?= e(t('browser_no_video')) ?>'
+        gif_no_results: <?= json_encode(t('gif_no_results')) ?>,
+        gif_error:      <?= json_encode(t('gif_error')) ?>,
+        gif_searching:  <?= json_encode(t('gif_searching')) ?>,
+        gif_selected:   <?= json_encode(t('gif_selected')) ?>,
+        no_video:       <?= json_encode(t('browser_no_video')) ?>
     }
 };
 </script>

@@ -228,3 +228,46 @@ function renderError($title, $message)
             <h2>{$title}</h2><p>{$message}</p>
             <a href='chat.php'>Back</a></body></html>";
 }
+
+// --- Profanity filter ---
+// Returns true if text contains banned words (multilingual basic list).
+// Checks are case-insensitive and match whole words inside other words too.
+function containsProfanity($text)
+{
+    // Keep this list reasonable for a school project.
+    // Words are stored as regex fragments to handle common letter substitutions.
+    $banned = [
+        // English
+        'fuck', 'f+u+c+k', 'fck', 'sh+it', 'sh1t', 'bitch', 'b1tch', 'cunt', 'ass+hole',
+        'bastard', 'dick', 'cock', 'pussy', 'nigger', 'nigga', 'faggot', 'fag',
+        // French
+        'putain', 'merde', 'salope', 'connard', 'connasse', 'enculé', 'encule',
+        'fils de pute', 'ta gueule', 'bâtard', 'batard', 'pédé', 'pede',
+        // Arabic (romanized + arabic script basics)
+        'kol khara', 'yel3an', 'sharmouta', 'ibn el sharmouta',
+        'كس', 'عرص', 'شرموطة', 'متناك',
+    ];
+
+    $text = mb_strtolower($text, 'UTF-8');
+    foreach ($banned as $word) {
+        if (preg_match('/' . $word . '/ui', $text)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Returns the text with banned words replaced by asterisks.
+function censorText($text)
+{
+    $banned = [
+        'fuck', 'shit', 'bitch', 'cunt', 'asshole', 'bastard', 'dick', 'cock', 'pussy',
+        'nigger', 'nigga', 'faggot', 'putain', 'merde', 'salope', 'connard', 'connasse',
+        'enculé', 'encule', 'bâtard', 'batard', 'pédé', 'pede',
+    ];
+    foreach ($banned as $word) {
+        $stars = str_repeat('*', mb_strlen($word));
+        $text  = preg_replace('/' . preg_quote($word, '/') . '/iu', $stars, $text);
+    }
+    return $text;
+}

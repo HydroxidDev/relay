@@ -104,6 +104,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(['error' => 'Invalid message.']);
         exit;
     }
+    // Block profanity in NOVA messages
+    if (containsProfanity($userMessage)) {
+        echo json_encode(['error' => 'Your message contains inappropriate language.']);
+        exit;
+    }
 
     // Load last 10 exchanges from DB for context (oldest first).
     $history = NovaHistory::load($pdo, $user['id'], 10);
@@ -157,6 +162,7 @@ $savedHistory = $novaAvailable ? NovaHistory::load($pdo, $user['id'], 20) : [];
 
 $lang  = getLang();
 $isRtl = $lang === 'ar';
+header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>" data-bs-theme="dark" dir="<?= $isRtl ? 'rtl' : 'ltr' ?>">
@@ -290,14 +296,14 @@ $isRtl = $lang === 'ar';
 <script>
 var NOVA = {
     url:        'nova.php',
-    csrf:       '<?= e(csrfToken()) ?>',
+    csrf:       <?= json_encode(csrfToken()) ?>,
     myId:       <?= (int)$user['id'] ?>,
-    myInitials: '<?= e($user['initials']) ?>',
+    myInitials: <?= json_encode($user['initials']) ?>,
     myColor:    <?= (int)$user['id'] % 5 ?>,
     canUse:     <?= $canUse ? 'true' : 'false' ?>,
     i18n: {
-        nova_typing:        '<?= e(t('nova_typing')) ?>',
-        nova_network_error: '<?= e(t('nova_network_error')) ?>',
+        nova_typing:        <?= json_encode(t('nova_typing')) ?>,
+        nova_network_error: <?= json_encode(t('nova_network_error')) ?>
     }
 };
 </script>

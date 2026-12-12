@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" font-family="Arial, sans-serif" font-size="13">
+  <rect width="1000" height="680" fill="#1a1a2e"/>
+  <text x="500" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#4f9ede">MCD — Modèle Conceptuel des Données — RELAY</text>
+
+  <!-- UTILISATEUR entity -->
+  <rect x="20" y="60" width="200" height="210" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
+  <rect x="20" y="60" width="200" height="28" fill="#4f9ede" rx="4"/>
+  <text x="120" y="79" text-anchor="middle" font-weight="bold" fill="white" font-size="14">UTILISATEUR</text>
+  <line x1="20" y1="100" x2="220" y2="100" stroke="#4f9ede" stroke-width="1"/>
+  <text x="30" y="97" text-decoration="underline" fill="#a8d8ea" font-style="italic">id_utilisateur</text>
+  <text x="30" y="117" fill="#c9d1d9">nom</text>
+  <text x="30" y="134" fill="#c9d1d9">prenom</text>
+  <text x="30" y="151" fill="#c9d1d9">email (unique)</text>
+  <text x="30" y="168" fill="#c9d1d9">password</text>
+  <text x="30" y="185" fill="#c9d1d9">role</text>
+  <text x="30" y="202" fill="#c9d1d9">bot_messages_used</text>
+  <text x="30" y="219" fill="#c9d1d9">bot_reset_date</text>
+  <text x="30" y="236" fill="#c9d1d9">date_inscription</text>
+  <text x="30" y="253" fill="#c9d1d9">avatar</text>
+
+  <!-- CONVERSATION entity -->
+  <rect x="390" y="60" width="200" height="160" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
+  <rect x="390" y="60" width="200" height="28" fill="#4f9ede" rx="4"/>
+  <text x="490" y="79" text-anchor="middle" font-weight="bold" fill="white" font-size="14">CONVERSATION</text>
+  <line x1="390" y1="100" x2="590" y2="100" stroke="#4f9ede" stroke-width="1"/>
+  <text x="400" y="97" text-decoration="underline" fill="#a8d8ea" font-style="italic">id_conversation</text>
+  <text x="400" y="117" fill="#c9d1d9">type_conv</text>
+  <text x="400" y="134" fill="#c9d1d9">titre_conv</text>
+  <text x="400" y="151" fill="#c9d1d9">date_creation</text>
+  <text x="400" y="168" fill="#c9d1d9">date_modification</text>
+  <text x="400" y="185" fill="#c9d1d9">updated_at</text>
+
+  <!-- MESSAGE entity -->
+  <rect x="720" y="60" width="200" height="193" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
+  <rect x="720" y="60" width="200" height="28" fill="#4f9ede" rx="4"/>
+  <text x="820" y="79" text-anchor="middle" font-weight="bold" fill="white" font-size="14">MESSAGE</text>
+  <line x1="720" y1="100" x2="920" y2="100" stroke="#4f9ede" stroke-width="1"/>
+  <text x="730" y="97" text-decoration="underline" fill="#a8d8ea" font-style="italic">id_message</text>
+  <text x="730" y="117" fill="#c9d1d9">contenu</text>
+  <text x="730" y="134" fill="#c9d1d9">type_message</text>
+  <text x="730" y="151" fill="#c9d1d9">media_path</text>
+  <text x="730" y="168" fill="#c9d1d9">media_type</text>
+  <text x="730" y="185" fill="#c9d1d9">date_envoi</text>
+  <text x="730" y="202" fill="#c9d1d9">envoye_le</text>
+  <text x="730" y="219" fill="#c9d1d9">user_id (nullable)</text>
+  <text x="730" y="236" fill="#c9d1d9">conversation_id</text>
+
+  <!-- FRIEND_REQUEST entity -->
+  <rect x="20" y="460" width="200" height="143" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
+  <rect x="20" y="460" width="200" height="28" fill="#4f9ede" rx="4"/>
+  <text x="120" y="479" text-anchor="middle" font-weight="bold" fill="white" font-size="14">FRIEND_REQUEST</text>
+  <line x1="20" y1="500" x2="220" y2="500" stroke="#4f9ede" stroke-width="1"/>
+  <text x="30" y="497" text-decoration="underline" fill="#a8d8ea" font-style="italic">id_demande</text>
+  <text x="30" y="517" fill="#c9d1d9">statut_demande</text>
+  <text x="30" y="534" fill="#c9d1d9">date_demande</text>
+  <text x="30" y="551" fill="#c9d1d9">sender_id (FK)</text>
+  <text x="30" y="568" fill="#c9d1d9">receiver_id (FK)</text>
+  <text x="30" y="585" fill="#c9d1d9">updated_at</text>
+
+  <!-- NOVA_HISTORY entity -->
+  <rect x="720" y="420" width="200" height="160" fill="#1e3a5f" stroke="#3fb950" stroke-width="2" rx="4"/>
+  <rect x="720" y="420" width="200" height="28" fill="#3fb950" rx="4"/>
+  <text x="820" y="439" text-anchor="middle" font-weight="bold" fill="white" font-size="14">NOVA_HISTORY</text>
+  <line x1="720" y1="460" x2="920" y2="460" stroke="#3fb950" stroke-width="1"/>
+  <text x="730" y="457" text-decoration="underline" fill="#a8d8ea" font-style="italic">id_nova</text>
+  <text x="730" y="477" fill="#c9d1d9">nova_role</text>
+  <text x="730" y="494" fill="#c9d1d9">nova_content</text>
+  <text x="730" y="511" fill="#c9d1d9">nova_created_at</text>
+  <text x="730" y="528" fill="#c9d1d9">user_id (FK)</text>
+
+  <!-- PARTICIPE_A association oval -->
+  <ellipse cx="305" cy="155" rx="60" ry="38" fill="#2d1a4a" stroke="#9f7aea" stroke-width="2"/>
+  <text x="305" y="150" text-anchor="middle" font-weight="bold" fill="#d2a8ff" font-size="12">PARTICIPE</text>
+  <text x="305" y="166" text-anchor="middle" font-weight="bold" fill="#d2a8ff" font-size="12">_A</text>
+  <text x="305" y="181" text-anchor="middle" font-size="10" fill="#9f7aea">rejoint_le</text>
+
+  <!-- Lines UTILISATEUR -- PARTICIPE_A -->
+  <line x1="220" y1="155" x2="245" y2="155" stroke="#9f7aea" stroke-width="2"/>
+  <text x="225" y="148" fill="#ffa657" font-size="11">1,n</text>
+  <!-- Lines PARTICIPE_A -- CONVERSATION -->
+  <line x1="365" y1="155" x2="390" y2="155" stroke="#9f7aea" stroke-width="2"/>
+  <text x="368" y="148" fill="#ffa657" font-size="11">1,n</text>
+
+  <!-- CONTIENT association oval -->
+  <ellipse cx="655" cy="155" rx="55" ry="35" fill="#2d1a4a" stroke="#9f7aea" stroke-width="2"/>
+  <text x="655" y="158" text-anchor="middle" font-weight="bold" fill="#d2a8ff" font-size="12">CONTIENT</text>
+
+  <!-- Lines CONVERSATION -- CONTIENT -->
+  <line x1="590" y1="155" x2="600" y2="155" stroke="#9f7aea" stroke-width="2"/>
+  <text x="592" y="148" fill="#ffa657" font-size="11">1,n</text>
+  <!-- Lines CONTIENT -- MESSAGE -->
+  <line x1="710" y1="155" x2="720" y2="155" stroke="#9f7aea" stroke-width="2"/>
+  <text x="712" y="148" fill="#ffa657" font-size="11">1,1</text>
+
+  <!-- ECRIT_PAR association oval — below MESSAGE, links back to UTILISATEUR -->
+  <ellipse cx="820" cy="340" rx="58" ry="36" fill="#2d1a4a" stroke="#9f7aea" stroke-width="2"/>
+  <text x="820" y="338" text-anchor="middle" font-weight="bold" fill="#d2a8ff" font-size="12">ECRIT_PAR</text>
+  <!-- line from MESSAGE down to ECRIT_PAR -->
+  <line x1="820" y1="253" x2="820" y2="304" stroke="#9f7aea" stroke-width="2"/>
+  <text x="826" y="275" fill="#ffa657" font-size="11">0,1</text>
+  <!-- line from ECRIT_PAR back left to UTILISATEUR -->
+  <path d="M762 340 Q 400 420 220 220" stroke="#9f7aea" stroke-width="2" fill="none" stroke-dasharray="6,3"/>
+  <text x="440" y="398" fill="#ffa657" font-size="11">0,n</text>
+
+  <!-- DEMANDE_AMI reflexive arc — from UTILISATEUR to FRIEND_REQUEST -->
+  <ellipse cx="210" cy="360" rx="58" ry="36" fill="#2d1a4a" stroke="#9f7aea" stroke-width="2"/>
+  <text x="210" y="355" text-anchor="middle" font-weight="bold" fill="#d2a8ff" font-size="12">DEMANDE</text>
+  <text x="210" y="371" text-anchor="middle" font-weight="bold" fill="#d2a8ff" font-size="12">_AMI</text>
+  <!-- line UTILISATEUR bottom to assoc -->
+  <line x1="120" y1="270" x2="120" y2="320" stroke="#9f7aea" stroke-width="2"/>
+  <line x1="120" y1="320" x2="210" y2="324" stroke="#9f7aea" stroke-width="2"/>
+  <text x="125" y="310" fill="#ffa657" font-size="11">1,n</text>
+  <!-- line assoc to FRIEND_REQUEST -->
+  <line x1="210" y1="396" x2="210" y2="460" stroke="#9f7aea" stroke-width="2"/>
+  <text x="215" y="435" fill="#ffa657" font-size="11">0,n</text>
+  <!-- second arc — receiver -->
+  <path d="M210 324 Q 60 340 60 460" stroke="#9f7aea" stroke-width="2" fill="none" stroke-dasharray="4,3"/>
+  <text x="40" y="390" fill="#ffa657" font-size="11">0,n</text>
+
+  <!-- POSSEDE assoc — UTILISATEUR to NOVA_HISTORY -->
+  <ellipse cx="490" cy="500" rx="58" ry="34" fill="#1a3a2a" stroke="#3fb950" stroke-width="2"/>
+  <text x="490" y="503" text-anchor="middle" font-weight="bold" fill="#3fb950" font-size="12">POSSEDE</text>
+  <!-- line from UTILISATEUR right side down -->
+  <path d="M220 165 Q 300 500 432 500" stroke="#3fb950" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
+  <text x="260" y="490" fill="#ffa657" font-size="11">1,1</text>
+  <!-- line to NOVA_HISTORY -->
+  <line x1="548" y1="500" x2="720" y2="500" stroke="#3fb950" stroke-width="2"/>
+  <text x="620" y="493" fill="#ffa657" font-size="11">0,n</text>
+
+  <!-- Legend -->
+  <rect x="20" y="630" width="960" height="40" fill="#0d1117" rx="4"/>
+  <rect x="30" y="640" width="18" height="12" fill="#4f9ede"/>
+  <text x="55" y="650" fill="#c9d1d9" font-size="11">Entité</text>
+  <ellipse cx="130" cy="646" rx="18" ry="8" fill="#2d1a4a" stroke="#9f7aea" stroke-width="1.5"/>
+  <text x="155" y="650" fill="#c9d1d9" font-size="11">Association</text>
+  <text x="260" y="650" fill="#ffa657" font-size="11">1,n / 0,n = cardinalités</text>
+  <text x="420" y="650" fill="#a8d8ea" font-style="italic" font-size="11">souligné = identifiant</text>
+  <text x="570" y="650" fill="#c9d1d9" font-size="11">FK = clé étrangère (traduite en MLD)</text>
+</svg>

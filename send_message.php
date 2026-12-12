@@ -22,13 +22,13 @@ if (!$convId) {
     redirect('chat.php');
 }
 
-// Vérifier que l'utilisateur appartient à cette conversation
+// verify membership
 $conv = Conversation::findForUser($pdo, $convId, $user['id']);
 if (!$conv) {
     redirect('chat.php');
 }
 
-// ── Cas 1 : Upload de fichier ─────────────────────────────
+
 if (!empty($_FILES['media_file']['name'])) {
 
     $result = handleUpload('media_file');
@@ -42,12 +42,12 @@ if (!empty($_FILES['media_file']['name'])) {
     $msg = new Message($convId, $user['id'], $caption, 'media', $result['path'], $result['type']);
     $msg->insertMessage($pdo);
 
-// ── Cas 2 : GIF ───────────────────────────────────────────
+
 } elseif (!empty($_POST['gif_url'])) {
 
     $gifUrl = post('gif_url');
 
-    // Validation de l'URL (sécurité — on vérifie que c'est bien une URL)
+    // validate
     if (!filter_var($gifUrl, FILTER_VALIDATE_URL) || strlen($gifUrl) > 500) {
         flash('error', 'URL de GIF invalide.');
         redirect('conversation.php?id=' . $convId);
@@ -56,21 +56,23 @@ if (!empty($_FILES['media_file']['name'])) {
     $msg = new Message($convId, $user['id'], $gifUrl, 'gif');
     $msg->insertMessage($pdo);
 
-// ── Cas 3 : Texte ─────────────────────────────────────────
+// Case 3: plain text
 } else {
-
     $contenu = post('contenu');
-
     if (!$contenu || strlen($contenu) > 5000) {
-        flash('error', 'Message vide ou trop long (max 5000 caractères).');
+        flash('error', 'Message empty or too long (max 5000 chars).');
         redirect('conversation.php?id=' . $convId);
     }
-
+    // Block profanity
+    if (containsProfanity($contenu)) {
+        flash('error', 'Your message contains inappropriate language and was not sent.');
+        redirect('conversation.php?id=' . $convId);
+    }
     $msg = new Message($convId, $user['id'], $contenu, 'text');
     $msg->insertMessage($pdo);
 }
 
-// Mettre à jour la date de la conversation (fait remonter dans la liste)
+// update
 Conversation::touch($pdo, $convId);
 
 redirect('conversation.php?id=' . $convId);

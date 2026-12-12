@@ -7,6 +7,7 @@ require_once 'classes.php';
 require_once 'functions.php';
 
 startSession();
+header('Content-Type: text/html; charset=utf-8');
 requireLogin();
 
 $user   = currentUser();
@@ -37,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $conv = new Conversation('group', $titre);
         $convId = $conv->insertConversation($pdo);
 
-        // Ajouter le créateur + les membres sélectionnés (sans doublons)
+        // add
         $members = array_unique(array_merge([$user['id']], array_map('intval', $userIds)));
         Conversation::addMembers($pdo, $convId, $members);
 

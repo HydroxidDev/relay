@@ -7,6 +7,7 @@ require_once 'classes.php';
 require_once 'functions.php';
 
 startSession();
+header('Content-Type: text/html; charset=utf-8');
 
 // Déjà connecté → aller au chat
 if (currentUser()) {

@@ -42,7 +42,7 @@ if ($after) {
     $messages = Message::selectForConversation($pdo, $convId);
 }
 
-// Construire le tableau de réponse JSON
+// build
 $result = [];
 foreach ($messages as $m) {
     $isMine   = (int)$m['user_id'] === $user['id'];
@@ -60,7 +60,7 @@ foreach ($messages as $m) {
         'user_id'     => $m['user_id'] ? (int)$m['user_id'] : null,
     ];
 
-    // Ajouter les infos média si c'est un fichier uploadé
+    // add
     if ($m['type'] === 'media') {
         $item['media_url']  = Message::getMediaUrl($m['media_path']);
         $item['media_type'] = $m['media_type'];
