@@ -1,17 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — register.php
-//  Page d'inscription : crée un nouveau compte utilisateur.
-//
-//  Ce qui se passe ici :
-//  1. Si l'utilisateur est déjà connecté, on le redirige vers chat.php
-//  2. Si le formulaire est soumis (POST), on valide les données
-//  3. On vérifie que l'email n'est pas déjà utilisé
-//  4. On crée un objet Utilisateur (qui hache le mot de passe)
-//  5. On insère l'utilisateur dans la base de données
-//  6. On connecte l'utilisateur et on le redirige vers chat.php
-// ============================================================
 
+// Registration page: validate fields, create account, auto-login.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

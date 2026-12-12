@@ -1,16 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — settings.php
-//  Paramètres du compte utilisateur.
-//
-//  Fonctionnalités :
-//  1. Changer son mot de passe
-//  2. Supprimer son compte
-//
-//  Cette page n'existait pas dans la version Laravel originale —
-//  c'est une amélioration apportée dans la version native PHP.
-// ============================================================
 
+// Account settings: change password, delete account.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

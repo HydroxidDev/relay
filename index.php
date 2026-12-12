@@ -1,10 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — index.php
-//  Point d'entrée de l'application.
-//  Redirige automatiquement selon l'état de connexion.
-// ============================================================
 
+// Entry point: redirect to chat or login depending on session.
 require_once 'config.php';
 require_once 'functions.php';
 

@@ -1,18 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — admin.php
-//  Tableau de bord administrateur.
-//
-//  Accessible uniquement aux utilisateurs avec role = 'admin'.
-//  Fonctionnalités :
-//    - Statistiques (nombre d'utilisateurs, messages, conversations)
-//    - Liste de tous les utilisateurs
-//    - Changer le rôle d'un utilisateur (user ↔ admin)
-//    - Supprimer un utilisateur
-//
-//  Chaque action POST est protégée par CSRF et par requireAdmin().
-// ============================================================
 
+// Admin dashboard: stats, user list, role toggle, delete.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

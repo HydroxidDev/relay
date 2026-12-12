@@ -1,9 +1,6 @@
-/* =====================================================
-   RELAY — Feuille de style principale (assets/style.css)
-   Bootstrap gère la mise en page. On n'ajoute que ce qu'il ne fait pas.
-   ===================================================== */
+/* RELAY — Custom styles. Bootstrap handles layout. */
 
-/* ── Zone de messages scrollable ── */
+/* Scrollable message area */
 #messages-container {
     height: calc(100vh - 160px);
     overflow-y: auto;
@@ -14,20 +11,16 @@
     background-color: var(--bs-body-bg);
 }
 
-/* ── Ligne de message (flex container) ── */
+/* Message row — flex container for avatar + bubble */
 .msg-row {
     display: flex;
     align-items: flex-end;
     gap: 0.4rem;
     max-width: 100%;
-    overflow: hidden;
 }
 
-/* ── Wrapper du contenu (entre l'avatar et la bulle) ──
-   min-width: 0 est le correctif clé pour Bootstrap flex :
-   sans ça, les enfants flex ne rétrécissent pas en dessous
-   de la taille de leur contenu.
-── */
+/* Bubble wrapper — min-width:0 is critical: without it flex children
+   won't shrink below their content size, causing horizontal overflow */
 .msg-wrap {
     min-width: 0;
     max-width: 70%;
@@ -35,63 +28,79 @@
     flex-direction: column;
 }
 
-/* ── Bulles de messages ──
-   display: inline-block + align-self → la bulle ne prend que
-   la largeur de son texte, pas toute la zone.
-   overflow-wrap: anywhere → coupe les mots très longs.
-── */
+/* Text bubbles */
 .bubble-mine,
 .bubble-theirs {
     display: inline-block;
-    align-self: flex-end;
     padding: 0.5rem 0.9rem;
     border-radius: 1rem;
     font-size: 0.95rem;
-    line-height: 1.45;
-    white-space: normal;
+    line-height: 1.5;
     overflow-wrap: anywhere;
-    word-break: normal;
+    word-break: break-word;
     max-width: 100%;
 }
-
 .bubble-mine {
-    background-color: #4f46e5;   /* Indigo — couleur principale RELAY */
+    background-color: #4f46e5;
     color: #fff;
     border-radius: 1rem 1rem 0.2rem 1rem;
     align-self: flex-end;
 }
-
 .bubble-theirs {
     background-color: #f1f5f9;
     color: #1e293b;
     border-radius: 1rem 1rem 1rem 0.2rem;
     align-self: flex-start;
 }
-
-/* Mode sombre : bulle des autres en bleu très foncé */
 [data-bs-theme="dark"] .bubble-theirs {
     background-color: #1e293b;
     color: #e2e8f0;
 }
 
-/* ── Horodatage des messages ── */
+/* Timestamp */
 .msg-time {
     font-size: 0.72rem;
     color: var(--bs-secondary-color);
-    margin-top: 0.2rem;
+    margin-top: 0.25rem;
     padding: 0 0.2rem;
 }
 
-/* ── Bulle GIF ── */
+/* GIF bubbles — constrained width, natural height */
+.bubble-gif {
+    max-width: 280px;
+    width: 100%;
+}
 .bubble-gif img {
-    max-width: 220px;
+    width: 100%;
+    height: auto;
     border-radius: 0.75rem;
     display: block;
 }
 
-/* ── Cercle avatar ──
-   5 couleurs (avatar-0 à avatar-4) correspondant à id % 5
-── */
+/* Media bubbles (image / video) */
+.msg-media {
+    max-width: 280px;
+    width: 100%;
+}
+.msg-media img {
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    display: block;
+}
+.msg-media video {
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    border-radius: 0.75rem;
+    display: block;
+    background: #000;
+}
+
+/* Avatar circle — 5 color variants matching id % 5 */
 .avatar-circle {
     width: 36px;
     height: 36px;
@@ -104,14 +113,13 @@
     flex-shrink: 0;
     color: #fff;
 }
+.avatar-0 { background-color: #4f46e5; }
+.avatar-1 { background-color: #7c3aed; }
+.avatar-2 { background-color: #db2777; }
+.avatar-3 { background-color: #0284c7; }
+.avatar-4 { background-color: #0f766e; }
 
-.avatar-0 { background-color: #4f46e5; } /* Indigo */
-.avatar-1 { background-color: #7c3aed; } /* Violet */
-.avatar-2 { background-color: #db2777; } /* Rose */
-.avatar-3 { background-color: #0284c7; } /* Bleu */
-.avatar-4 { background-color: #0f766e; } /* Vert */
-
-/* ── Ligne de conversation (liste) ── */
+/* Conversation list row */
 .conv-item {
     display: flex;
     align-items: center;
@@ -132,14 +140,14 @@
     text-overflow: ellipsis;
 }
 
-/* ── Barre d'envoi de message ── */
+/* Chat input bar */
 #chat-input-bar {
     padding: 0.75rem 1rem;
     border-top: 1px solid var(--bs-border-color);
     background-color: var(--bs-body-bg);
 }
 
-/* ── Grille de recherche GIF ── */
+/* GIF search grid */
 .gif-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -157,7 +165,7 @@
 }
 .gif-grid img:hover { opacity: 0.75; transform: scale(1.04); }
 
-/* ── Indicateur "est en train d'écrire" (NOVA) ── */
+/* NOVA typing indicator */
 .typing-dot {
     width: 7px; height: 7px;
     background: #94a3b8;
@@ -172,9 +180,10 @@
     40%           { transform: translateY(-6px); }
 }
 
-/* ── Mobile ── */
+/* Mobile adjustments */
 @media (max-width: 576px) {
     #messages-container { height: calc(100vh - 180px); }
-    .msg-wrap { max-width: 85%; }
+    .msg-wrap { max-width: 88%; }
+    .bubble-gif, .msg-media { max-width: 240px; }
     .gif-grid { grid-template-columns: repeat(2, 1fr); }
 }

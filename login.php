@@ -1,16 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — login.php
-//  Page de connexion : vérifie l'email et le mot de passe.
-//
-//  Ce qui se passe ici :
-//  1. Si déjà connecté, redirection vers chat.php
-//  2. Si formulaire POST : on trouve l'utilisateur par email
-//  3. On vérifie le mot de passe avec password_verify()
-//  4. Si OK : on enregistre l'utilisateur dans la session → chat.php
-//  5. Si erreur : on réaffiche le formulaire avec un message d'erreur
-// ============================================================
 
+// Login page: verify email + password, start session.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

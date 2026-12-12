@@ -1,20 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — giphy.php
-//  Proxy côté serveur pour l'API GIPHY.
-//
-//  Pourquoi un proxy ?
-//  La clé API GIPHY NE DOIT PAS être dans le JavaScript (côté client),
-//  car elle serait visible dans le code source de la page.
-//  Le JavaScript appelle ce fichier PHP, qui lui appelle GIPHY
-//  avec la clé secrète stockée dans config.php.
-//
-//  Paramètre GET attendu :
-//    q → terme de recherche (ex: "chat", "funny", "bravo")
-//
-//  Réponse : tableau JSON de GIFs [ { url, preview }, ... ]
-// ============================================================
 
+// Server-side GIPHY proxy. Keeps the API key out of the browser.
 require_once 'config.php';
 require_once 'functions.php';
 

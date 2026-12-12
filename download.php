@@ -1,18 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — download.php
-//  Permet de télécharger un fichier uploadé de manière sécurisée.
-//
-//  Pourquoi ce fichier ?
-//  Sans ce fichier, les fichiers dans uploads/ seraient accessibles
-//  directement par URL à n'importe qui.
-//  Ici on vérifie que l'utilisateur est connecté avant de servir le fichier.
-//
-//  Paramètre GET :
-//    file → nom du fichier dans uploads/ (ex: abc123def456.jpg)
-//           JAMAIS un chemin complet (sécurité)
-// ============================================================
 
+// Serve uploaded files securely (auth required, traversal blocked).
 require_once 'config.php';
 require_once 'functions.php';
 

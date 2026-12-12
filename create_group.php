@@ -1,14 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — create_group.php
-//  Formulaire de création d'une conversation de groupe.
-//
-//  Ce qui se passe :
-//  1. On affiche le formulaire (nom du groupe + sélection membres)
-//  2. Sur POST : on valide, on crée la conversation, on ajoute les membres
-//  3. On redirige vers la nouvelle conversation
-// ============================================================
 
+// Create a group conversation.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

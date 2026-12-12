@@ -1,15 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — logout.php
-//  Déconnecte l'utilisateur et détruit la session.
-//
-//  Ce qui se passe :
-//  1. On vérifie le token CSRF (sécurité — évite les déconnexions forcées)
-//  2. On vide les données de session
-//  3. On détruit la session PHP
-//  4. On redirige vers la page de connexion
-// ============================================================
 
+// Destroy the session and redirect to login.
 require_once 'config.php';
 require_once 'functions.php';
 

@@ -1,17 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — friends.php
-//  Gère toutes les actions liées aux amis :
-//    - send    → envoyer une demande d'amitié
-//    - accept  → accepter une demande reçue
-//    - decline → refuser une demande reçue
-//    - remove  → retirer un ami
-//    - message → démarrer une conversation privée avec un ami
-//
-//  Ce fichier traite les POST et redirige toujours vers chat.php.
-//  Il n'affiche pas de page HTML lui-même (sauf la liste des amis en GET).
-// ============================================================
 
+// Handle all friend actions (send, accept, decline, remove, message).
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

@@ -1,20 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — conversation.php
-//  Affiche une conversation et tous ses messages.
-//
-//  Ce qui se passe :
-//  1. On vérifie que l'utilisateur est connecté
-//  2. On récupère l'ID de la conversation depuis l'URL (?id=X)
-//  3. On vérifie que l'utilisateur APPARTIENT à cette conversation
-//     → Si non : redirection (sécurité — on ne peut pas voir les convs des autres)
-//  4. On charge tous les messages
-//  5. On affiche la page avec les bulles de messages
-//
-//  Le JavaScript (app.js) appelle poll_messages.php toutes les 2 secondes
-//  pour afficher les nouveaux messages sans recharger la page.
-// ============================================================
 
+// Show a conversation and its messages. Polling is started from here.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';
@@ -157,14 +143,13 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
                         </div>
 
                     <?php elseif ($msg['type'] === 'media'): ?>
-                        <div style="max-width:260px;">
+                        <div class="msg-media">
                             <?php if ($msg['media_type'] === 'image'): ?>
                                 <img src="<?= e(Message::getMediaUrl($msg['media_path'])) ?>"
                                      alt="Image" loading="lazy"
-                                     class="img-fluid rounded-3" style="max-height:300px;cursor:pointer;"
-                                     onclick="window.open(this.src,'_blank')">
+                                     onclick="window.open(this.src,'_blank')" title="Click to open full size">
                             <?php else: ?>
-                                <video controls class="w-100 rounded-3" style="max-height:240px;">
+                                <video controls>
                                     <source src="<?= e(Message::getMediaUrl($msg['media_path'])) ?>">
                                     <?= t('browser_no_video') ?>
                                 </video>

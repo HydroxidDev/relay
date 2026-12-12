@@ -1,17 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — chat.php
-//  Page principale : liste toutes les conversations de l'utilisateur.
-//  Affiche aussi les utilisateurs, amis, et demandes d'amitié.
-//
-//  Ce qui se passe :
-//  1. On vérifie que l'utilisateur est connecté
-//  2. On charge ses conversations depuis la BD
-//  3. On charge la liste des utilisateurs (pour la colonne de droite)
-//  4. On charge les demandes d'amitié en attente
-//  5. On affiche tout ça en HTML
-// ============================================================
 
+// Main page: list conversations, users, friend requests.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

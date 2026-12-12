@@ -1,21 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — poll_messages.php
-//  Endpoint JSON pour le polling des nouveaux messages.
-//
-//  JavaScript appelle ce fichier toutes les 2 secondes.
-//  Ce fichier retourne uniquement les NOUVEAUX messages en JSON.
-//
-//  Paramètres GET attendus :
-//    conversation_id  → ID de la conversation
-//    after            → Datetime du dernier message connu (ISO 8601 ou MySQL format)
-//
-//  Réponse : tableau JSON de messages
-//  Chaque message contient : id, contenu, type, envoye_le, envoye_le_h,
-//                            is_mine, auteur, initiales, user_id,
-//                            media_url (si type=media), media_type
-// ============================================================
 
+// JSON endpoint called by JS every 2 s to fetch new messages.
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

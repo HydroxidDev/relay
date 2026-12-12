@@ -1,17 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — send_message.php
-//  Traite l'envoi d'un message (texte, GIF, ou fichier uploadé).
-//
-//  Ce fichier ne génère PAS de page HTML.
-//  Il traite le formulaire POST et redirige vers conversation.php.
-//
-//  3 cas possibles :
-//  1. Fichier uploadé (media_file présent dans $_FILES)
-//  2. GIF (gif_url rempli dans $_POST)
-//  3. Texte normal (contenu dans $_POST)
-// ============================================================
 
+// Handle message form POST (text, GIF, or file upload).
 require_once 'config.php';
 require_once 'db.php';
 require_once 'classes.php';

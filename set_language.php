@@ -1,13 +1,6 @@
 <?php
-// ============================================================
-//  RELAY — set_language.php
-//  Change la langue de l'interface.
-//  Stocke le choix dans la session PHP.
-//
-//  Paramètre POST :
-//    lang → 'fr', 'en', ou 'ar'
-// ============================================================
 
+// Save chosen language to session and redirect back.
 require_once 'config.php';
 require_once 'functions.php';
 

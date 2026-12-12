@@ -1,10 +1,5 @@
 <?php
-// ============================================================
-//  RELAY — navbar.php
-//  Barre de navigation partagée entre toutes les pages.
-//  Ce fichier est inclus avec include 'navbar.php';
-//  Il suppose que $user = currentUser() est disponible.
-// ============================================================
+// Shared navigation bar included by every authenticated page.
 $user = $user ?? currentUser();
 $lang = getLang();
 ?>

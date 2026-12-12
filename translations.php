@@ -1,23 +1,8 @@
 <?php
-// ============================================================
-//  RELAY — translations.php
-//  Toutes les traductions de l'interface.
-//
-//  3 langues : 'en' (anglais), 'fr' (français), 'ar' (arabe)
-//
-//  Comment utiliser :
-//    echo t('login');           → "Se connecter" (si lang = 'fr')
-//    echo t('hello', ['name' => 'Alice']);  → "Bonjour Alice"
-//
-//  Pour ajouter une langue : dupliquez un bloc et changez les valeurs.
-// ============================================================
 
 return [
 
-    // =========================================================
-    //  FRANÇAIS
-    // =========================================================
-    'fr' => [
+        'fr' => [
         // Auth
         'login'                 => 'Se connecter',
         'logout'                => 'Déconnexion',
@@ -156,10 +141,7 @@ return [
         'language'              => 'Langue',
     ],
 
-    // =========================================================
-    //  ENGLISH
-    // =========================================================
-    'en' => [
+        'en' => [
         'login'                 => 'Sign In',
         'logout'                => 'Sign Out',
         'register'              => 'Create Account',
@@ -288,10 +270,7 @@ return [
         'language'              => 'Language',
     ],
 
-    // =========================================================
-    //  ARABE (العربية)
-    // =========================================================
-    'ar' => [
+        'ar' => [
         'login'                 => 'تسجيل الدخول',
         'logout'                => 'تسجيل الخروج',
         'register'              => 'إنشاء حساب',

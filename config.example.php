@@ -1,11 +1,4 @@
 <?php
-// ============================================================
-//  RELAY — Fichier de configuration EXEMPLE
-//  NE PAS UTILISER DIRECTEMENT.
-//  Copiez ce fichier et renommez la copie "config.php"
-//  puis remplissez vos vraies valeurs.
-//  config.php est dans .gitignore — il ne sera jamais publié.
-// ============================================================
 
 // --- Base de données MySQL (XAMPP) -------------------------
 define('DB_HOST',     'localhost');   // Serveur MySQL (presque toujours localhost avec XAMPP)

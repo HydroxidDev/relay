@@ -17,13 +17,14 @@ USE relay;
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS utilisateurs (
     id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    nom                VARCHAR(100)  NOT NULL,                   -- Nom de famille
-    prenom             VARCHAR(100)  NOT NULL,                   -- Prénom
-    email              VARCHAR(255)  NOT NULL UNIQUE,            -- Email unique (identifiant de connexion)
-    password           VARCHAR(255)  NOT NULL,                   -- Hash bcrypt
+    nom                VARCHAR(100)  NOT NULL,
+    prenom             VARCHAR(100)  NOT NULL,
+    email              VARCHAR(255)  NOT NULL UNIQUE,
+    password           VARCHAR(255)  NOT NULL,
     role               ENUM('user','admin') NOT NULL DEFAULT 'user',
-    avatar             VARCHAR(255)  NULL,                       -- Chemin vers la photo de profil (optionnel)
-    bot_messages_used  INT UNSIGNED  NOT NULL DEFAULT 0,         -- Nombre de messages NOVA envoyés
+    avatar             VARCHAR(255)  NULL,
+    bot_messages_used  INT UNSIGNED  NOT NULL DEFAULT 0,
+    bot_reset_date     DATE          NULL,                       -- Last daily reset date
     created_at         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -84,8 +85,18 @@ CREATE TABLE IF NOT EXISTS messages (
     INDEX idx_conv_time (conversation_id, envoye_le)             -- Index pour le polling
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------
--- TABLE : friend_requests
+-- NOVA conversation history (persists across browser sessions)
+CREATE TABLE IF NOT EXISTS nova_history (
+    id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT UNSIGNED NOT NULL,
+    role       ENUM('user','assistant') NOT NULL,
+    content    TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
+    INDEX idx_nova_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- friend_requests
 -- Gère les demandes d'amitié entre utilisateurs.
 -- Colonnes importantes :
 --   status → 'pending' (en attente), 'accepted' (acceptée)
