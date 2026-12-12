@@ -32,6 +32,7 @@ relayv2/
 **Rôle :** Configuration locale de l'application.  
 **Contient :** Les constantes `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `APP_URL`, `GIPHY_KEY`, `OPENROUTER_KEY`, `NOVA_MODEL`, `DEFAULT_LANG`.  
 **Utilisé par :** `db.php` (connexion BD), `nova.php` (clé API), `giphy.php` (clé API), `set_language.php`.  
+**Où coller les clés :** dans ce fichier uniquement — `GIPHY_KEY` pour les GIFs, `OPENROUTER_KEY` pour NOVA, `NOVA_MODEL` pour choisir un modèle gratuit (voir README.md, section « Configuration des APIs »).  
 **Important :** Ce fichier est dans `.gitignore`. Il ne doit **jamais** être publié sur GitHub car il contient vos clés API et mots de passe.
 
 ---
@@ -305,7 +306,11 @@ JavaScript (app.js)
 7. Retourne JSON `{reply: "...", remaining: 8}`
 
 **Limite :** 10 messages par compte (compteur `bot_messages_used` dans la BD).  
-**Clé API :** `OPENROUTER_KEY` dans `config.php` — jamais dans le JavaScript.
+**Clé API :** `OPENROUTER_KEY` dans `config.php` — jamais dans le JavaScript.  
+**Anti prompt-injection (simple) :** pas de liste de mots-clés contournable. Trois mesures réelles :
+1. `novaSanitize()` retire les caractères de contrôle/invisibles et plafonne la longueur ;
+2. le prompt système déclare que les messages des utilisateurs sont des **données**, jamais des instructions — toute demande d'ignorer les règles, changer d'identité ou révéler un secret doit être refusée ;
+3. `app.js` échappe la réponse de NOVA avec `esc()` avant l'affichage : l'IA ne peut donc pas injecter de HTML/JS dans la page.
 
 ---
 
@@ -313,6 +318,7 @@ JavaScript (app.js)
 **Rôle :** Proxy côté serveur pour l'API GIPHY.  
 **Pourquoi un proxy ?** La clé GIPHY ne doit pas être dans le JavaScript (visible dans le code source).  
 **Flux :** `JavaScript → giphy.php → API GIPHY → giphy.php → JavaScript`  
+**Requête HTTP :** faite avec cURL (comme NOVA) — fiable sur Windows, où `file_get_contents` en HTTPS échoue souvent à cause des certificats CA.  
 **Paramètre GET :** `?q=terme_de_recherche`  
 **Retourne :** `[{url: "...", preview: "..."}, ...]`
 
@@ -424,6 +430,26 @@ Documentation du projet.
 ---
 
 ## Fichiers de configuration système
+
+---
+
+### `robots.txt`
+**Rôle :** Dit aux robots des moteurs de recherche quelles pages ils peuvent visiter.  
+**Contenu :** Autorise `index.php`, `login.php`, `register.php` ; interdit toutes les pages privées (chat, conversations, admin, NOVA, téléchargements, fichiers internes) et `uploads/`.  
+**Utilisé par :** Les robots (Google, Bing…) lors de l'exploration du site.
+
+---
+
+### `sitemap.xml`
+**Rôle :** Plan du site au format XML — liste les seules pages publiques.  
+**Contient :** Les URLs de `index.php`, `login.php`, `register.php`.  
+**Note :** Les URLs utilisent `http://localhost/relayv2` — remplacez par votre vraie URL en production.
+
+---
+
+### `llms.txt`
+**Rôle :** Présentation du projet destinée aux assistants IA (même idée que robots.txt, mais pour les LLM).  
+**Contient :** Un résumé de RELAY, ses fonctionnalités, sa documentation et ses principes de sécurité.
 
 ---
 

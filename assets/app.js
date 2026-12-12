@@ -344,8 +344,8 @@
         if (isUser) {
             html += '<div class="bubble-mine">' + esc(text) + '</div>';
         } else {
-            // Les réponses de NOVA peuvent contenir du HTML simple (gras etc.)
-            html += '<div class="bubble-theirs">' + text + '</div>';
+            // La réponse de NOVA est échappée : aucun HTML/JS injecté dans la page
+            html += '<div class="bubble-theirs">' + esc(text) + '</div>';
         }
 
         html += '</div>';

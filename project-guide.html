@@ -134,6 +134,9 @@
   <button class="file-btn" onclick="show('app_js')"><i class="bi bi-lightning-fill text-warning"></i> assets/app.js</button>
   <button class="file-btn" onclick="show('htaccess')"><i class="bi bi-lock-fill text-danger"></i> .htaccess</button>
   <button class="file-btn" onclick="show('gitignore')"><i class="bi bi-eye-slash-fill text-secondary"></i> .gitignore</button>
+  <button class="file-btn" onclick="show('robots_txt')"><i class="bi bi-robot text-info"></i> robots.txt</button>
+  <button class="file-btn" onclick="show('sitemap_xml')"><i class="bi bi-map text-success"></i> sitemap.xml</button>
+  <button class="file-btn" onclick="show('llms_txt')"><i class="bi bi-cpu text-warning"></i> llms.txt</button>
 
   <div class="sidebar-section mt-2">Documentation</div>
   <button class="file-btn" onclick="show('merise')"><i class="bi bi-diagram-3-fill text-info"></i> docs/MERISE.md</button>
@@ -879,6 +882,9 @@ fetch('nova.php', {
 <div id="pane-giphy_php" class="d-none"><h2><span class="file-tag">giphy.php</span></h2><p>Proxy côté serveur pour GIPHY. JavaScript appelle <code>giphy.php?q=terme</code>, qui appelle l'API GIPHY avec la clé secrète et retourne le JSON des résultats. La clé API n'est jamais visible côté client.</p></div>
 <div id="pane-download_php" class="d-none"><h2><span class="file-tag">download.php</span></h2><p>Sert les fichiers uploadés de manière sécurisée. Vérifie l'authentification, utilise <code>basename()</code> contre la traversée de chemin, vérifie le MIME type réel. Envoie le fichier avec <code>readfile()</code>.</p></div>
 <div id="pane-translations_php" class="d-none"><h2><span class="file-tag">translations.php</span></h2><p>Tableau PHP à deux niveaux : langue → clé → valeur. Utilisé via <code>t('clé')</code> partout dans l'application. Contient le français, l'anglais et l'arabe (avec support RTL).</p></div>
+<div id="pane-robots_txt" class="d-none"><h2><span class="file-tag">robots.txt</span></h2><p>Règles pour les robots des moteurs de recherche. Autorise <code>index.php</code>, <code>login.php</code>, <code>register.php</code> ; interdit toutes les pages privées (chat, conversations, admin, NOVA, uploads, fichiers internes) et référence <code>sitemap.xml</code>.</p></div>
+<div id="pane-sitemap_xml" class="d-none"><h2><span class="file-tag">sitemap.xml</span></h2><p>Plan du site XML listant uniquement les trois pages publiques. En production, remplacez <code>http://localhost/relayv2</code> par votre vraie URL.</p></div>
+<div id="pane-llms_txt" class="d-none"><h2><span class="file-tag">llms.txt</span></h2><p>Équivalent de robots.txt pour les assistants IA : résumé du projet, fonctionnalités, documentation et principes de sécurité, pour qu'un LLM comprenne RELAY sans explorer les pages privées.</p></div>
 <div id="pane-gitignore" class="d-none"><h2><span class="file-tag">.gitignore</span></h2><p>Liste les fichiers exclus de Git : <code>config.php</code> (clés API), <code>uploads/*</code> (fichiers utilisateurs). Le fichier <code>uploads/.gitkeep</code> est inclus pour que le dossier vide soit suivi.</p></div>
 
 </div><!-- /content -->

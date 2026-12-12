@@ -91,32 +91,42 @@ Vous serez redirigé automatiquement vers la page de connexion.
 
 ## Configuration des APIs (optionnel)
 
+**Où coller les clés : dans `config.php`, à la racine du projet** (jamais dans le JavaScript, jamais sur GitHub — le fichier est ignoré par Git).
+
 ### GIPHY (GIFs)
 
 1. Créez un compte sur [developers.giphy.com](https://developers.giphy.com/)
 2. Créez une application et copiez la clé API
-3. Dans `config.php`, ajoutez :
+3. Dans `config.php`, collez la clé **entre les guillemets** de cette ligne :
 
 ```php
-define('GIPHY_KEY', 'votre_cle_giphy_ici');
+define('GIPHY_KEY', 'collez_votre_cle_giphy_ici');
 ```
 
 ### NOVA AI (OpenRouter)
 
 1. Créez un compte sur [openrouter.ai](https://openrouter.ai/)
-2. Dans **Settings → API Keys**, créez une clé
-3. Dans `config.php`, ajoutez :
+2. Dans **Settings → API Keys**, créez une clé (elle commence par `sk-or-`)
+3. Dans `config.php`, collez la clé **entre les guillemets** de cette ligne :
 
 ```php
-define('OPENROUTER_KEY', 'sk-or-v1-votre_cle_ici');
+define('OPENROUTER_KEY', 'collez_votre_cle_openrouter_ici');
 ```
 
-Pour changer le modèle IA, modifiez :
+### Choisir un modèle gratuit pour NOVA
+
+1. Allez sur [openrouter.ai/models](https://openrouter.ai/models?q=:free)
+2. Filtrez avec `:free` pour n'afficher que les modèles gratuits
+3. Copiez l'identifiant du modèle (par ex. `meta-llama/llama-3.2-3b-instruct:free`)
+4. Collez-le dans `config.php` :
 
 ```php
-define('NOVA_MODEL', 'liquid/lfm-3-1.7b:free');
-// Autres modèles gratuits : https://openrouter.ai/models?q=:free
+define('NOVA_MODEL', 'identifiant_du_modele_ici');
 ```
+
+> Si NOVA renvoie des erreurs ou des réponses vides, revenez sur cette page,
+> choisissez un autre modèle gratuit et mettez à jour `NOVA_MODEL`.
+> Aucune autre modification de code n'est nécessaire.
 
 ---
 
@@ -177,6 +187,9 @@ relayv2/
 ├── database.sql         ← Schéma SQL complet
 ├── .htaccess            ← Configuration Apache
 ├── .gitignore           ← Fichiers exclus de Git
+├── robots.txt           ← Règles pour les robots des moteurs de recherche
+├── sitemap.xml          ← Plan des pages publiques
+├── llms.txt             ← Présentation du projet pour les assistants IA
 └── README.md            ← Ce fichier
 ```
 

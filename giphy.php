@@ -41,8 +41,9 @@ if (!$query) {
     exit;
 }
 
-// Appel à l'API GIPHY
-// On utilise file_get_contents (ou curl) pour faire la requête HTTP côté serveur
+// Appel à l'API GIPHY avec cURL
+// (cURL est aussi utilisé pour NOVA : sur Windows, file_get_contents en HTTPS
+//  échoue souvent à cause de la vérification des certificats CA.)
 $url = 'https://api.giphy.com/v1/gifs/search?' . http_build_query([
     'api_key' => GIPHY_KEY,
     'q'       => $query,
@@ -50,17 +51,16 @@ $url = 'https://api.giphy.com/v1/gifs/search?' . http_build_query([
     'rating'  => 'g',   // Contenu adapté à tous
 ]);
 
-// Contexte HTTP pour file_get_contents
-$context = stream_context_create([
-    'http' => [
-        'timeout'       => 10,
-        'ignore_errors' => true,
-    ]
+$ch = curl_init($url);
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT        => 10,
 ]);
+$response = curl_exec($ch);
+$httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
 
-$response = @file_get_contents($url, false, $context);
-
-if ($response === false) {
+if ($response === false || $httpCode !== 200) {
     echo json_encode([]);
     exit;
 }
