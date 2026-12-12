@@ -39,26 +39,30 @@
         @else
             @foreach($messages as $msg)
             @php $isMine = $msg->user_id === $user->id; @endphp
-            <div class="d-flex {{ $isMine ? 'justify-content-end' : 'justify-content-start' }} align-items-end gap-2"
+            <div class="msg-row {{ $isMine ? 'justify-content-end' : 'justify-content-start' }}"
                  data-message-id="{{ $msg->id }}">
 
+                {{-- Other user's avatar --}}
                 @if(!$isMine)
-                <div class="avatar-circle avatar-{{ ($msg->user_id ?? 0) % 5 }} flex-shrink-0 mb-1" style="width:28px;height:28px;font-size:.65rem;">
+                <div class="avatar-circle avatar-{{ ($msg->user_id ?? 0) % 5 }} flex-shrink-0"
+                     style="width:28px;height:28px;font-size:.65rem;align-self:flex-end;">
                     {{ $msg->utilisateur?->initials ?? 'N' }}
                 </div>
                 @endif
 
-                <div class="msg-content {{ $isMine ? 'text-end' : '' }}">
+                {{-- Content wrapper — min-width:0 fixes the flex squeeze --}}
+                <div class="msg-wrap {{ $isMine ? 'align-items-end' : 'align-items-start' }}">
+
                     @if(!$isMine && $conversation->type === 'group')
-                        <small class="text-muted d-block mb-1 ms-1">{{ $msg->utilisateur?->full_name ?? 'NOVA' }}</small>
+                        <small class="text-muted mb-1 ms-1">{{ $msg->utilisateur?->full_name ?? 'NOVA' }}</small>
                     @endif
 
                     @if($msg->isGif())
-                        <div class="bubble-gif {{ $isMine ? 'ms-auto' : '' }}">
+                        <div class="bubble-gif">
                             <img src="{{ $msg->contenu }}" alt="GIF" loading="lazy">
                         </div>
                     @elseif($msg->isMedia())
-                        <div class="{{ $isMine ? 'ms-auto' : '' }}" style="max-width:260px;">
+                        <div style="max-width:260px;">
                             @if($msg->media_type === 'image')
                                 <img src="{{ $msg->mediaUrl() }}" alt="Image" loading="lazy"
                                      class="img-fluid rounded-3" style="max-height:300px;cursor:pointer;"
@@ -70,20 +74,22 @@
                                 </video>
                             @endif
                             @if($msg->contenu)
-                                <div class="{{ $isMine ? 'bubble-mine mt-1' : 'bubble-theirs mt-1' }}">{{ $msg->contenu }}</div>
+                                <div class="{{ $isMine ? 'bubble-mine' : 'bubble-theirs' }} mt-1">{{ $msg->contenu }}</div>
                             @endif
                         </div>
                     @else
                         <div class="{{ $isMine ? 'bubble-mine' : 'bubble-theirs' }}">{{ $msg->contenu }}</div>
                     @endif
 
-                    <small class="text-muted d-block mt-1 {{ $isMine ? 'text-end' : '' }} px-1">
+                    <div class="msg-time {{ $isMine ? 'text-end' : '' }}">
                         {{ $msg->envoye_le->format('H:i') }}
-                    </small>
+                    </div>
                 </div>
 
+                {{-- My avatar --}}
                 @if($isMine)
-                <div class="avatar-circle avatar-{{ $user->id % 5 }} flex-shrink-0 mb-1" style="width:28px;height:28px;font-size:.65rem;">
+                <div class="avatar-circle avatar-{{ $user->id % 5 }} flex-shrink-0"
+                     style="width:28px;height:28px;font-size:.65rem;align-self:flex-end;">
                     {{ $user->initials }}
                 </div>
                 @endif
@@ -220,34 +226,41 @@
     function buildBubble(msg) {
         const isMine  = msg.is_mine;
         const wrapper = document.createElement('div');
-        wrapper.className = 'd-flex align-items-end gap-2 ' + (isMine ? 'justify-content-end' : 'justify-content-start');
+        wrapper.className = 'msg-row ' + (isMine ? 'justify-content-end' : 'justify-content-start');
         wrapper.setAttribute('data-message-id', msg.id);
 
         const theirColor = (msg.user_id ?? 0) % 5;
         let html = '';
 
+        // Other user avatar
         if (!isMine) {
-            html += `<div class="avatar-circle avatar-${theirColor} flex-shrink-0 mb-1" style="width:28px;height:28px;font-size:.65rem;">${esc(msg.initiales)}</div>`;
+            html += `<div class="avatar-circle avatar-${theirColor} flex-shrink-0" style="width:28px;height:28px;font-size:.65rem;align-self:flex-end;">${esc(msg.initiales)}</div>`;
         }
-        html += `<div class="${isMine ? 'text-end msg-content' : 'msg-content'}">`;
-        if (!isMine && IS_GROUP) html += `<small class="text-muted d-block mb-1 ms-1">${esc(msg.auteur)}</small>`;
+
+        // Content wrapper
+        html += `<div class="msg-wrap ${isMine ? 'align-items-end' : 'align-items-start'}">`;
+
+        if (!isMine && IS_GROUP) {
+            html += `<small class="text-muted mb-1 ms-1">${esc(msg.auteur)}</small>`;
+        }
 
         if (msg.type === 'gif') {
-            html += `<div class="bubble-gif ${isMine ? 'ms-auto' : ''}"><img src="${esc(msg.contenu)}" alt="GIF" loading="lazy"></div>`;
+            html += `<div class="bubble-gif"><img src="${esc(msg.contenu)}" alt="GIF" loading="lazy"></div>`;
         } else if (msg.type === 'media') {
             if (msg.media_type === 'image') {
-                html += `<img src="${esc(msg.media_url)}" alt="Image" loading="lazy" class="img-fluid rounded-3 ${isMine ? 'ms-auto d-block' : ''}" style="max-height:300px;cursor:pointer;" onclick="window.open(this.src,'_blank')">`;
+                html += `<img src="${esc(msg.media_url)}" alt="Image" loading="lazy" class="img-fluid rounded-3" style="max-width:260px;max-height:300px;cursor:pointer;" onclick="window.open(this.src,'_blank')">`;
             } else {
-                html += `<video controls class="w-100 rounded-3" style="max-height:240px;"><source src="${esc(msg.media_url)}"></video>`;
+                html += `<video controls class="rounded-3" style="max-width:260px;max-height:240px;"><source src="${esc(msg.media_url)}"></video>`;
             }
         } else {
             html += `<div class="${isMine ? 'bubble-mine' : 'bubble-theirs'}">${esc(msg.contenu)}</div>`;
         }
 
-        html += `<small class="text-muted d-block mt-1 ${isMine ? 'text-end' : ''} px-1">${msg.envoye_le_h}</small></div>`;
+        html += `<div class="msg-time ${isMine ? 'text-end' : ''}">${msg.envoye_le_h}</div></div>`;
 
+        // My avatar
         if (isMine) {
-            html += `<div class="avatar-circle avatar-${MY_COLOR} flex-shrink-0 mb-1" style="width:28px;height:28px;font-size:.65rem;">${esc(MY_INIT)}</div>`;
+            html += `<div class="avatar-circle avatar-${MY_COLOR} flex-shrink-0" style="width:28px;height:28px;font-size:.65rem;align-self:flex-end;">${esc(MY_INIT)}</div>`;
         }
 
         wrapper.innerHTML = html;
