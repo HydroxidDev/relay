@@ -52,9 +52,20 @@ class NovaService
     private string $apiKey;
 
     // Which AI model to use via OpenRouter.
-    // 'mistralai/mistral-7b-instruct:free' is a free tier model.
-    // You can change this to any model listed on openrouter.ai/models
-    private string $model = 'mistralai/mistral-7b-instruct:free';
+    // 'openrouter/free' is a special router that automatically picks
+    // an available free model — it always works even when specific
+    // models like mistral-7b get removed.
+    // See all free models at: https://openrouter.ai/models?q=free
+    // Which AI model to use via OpenRouter.
+    //
+    // If NOVA stops working, go to https://openrouter.ai/models and
+    // filter by "Free". Copy any model ID ending in ":free" and paste
+    // it here. Good reliable choices (December 2026):
+    //   meta-llama/llama-3.1-8b-instruct:free
+    //   meta-llama/llama-3.2-3b-instruct:free
+    //   nvidia/llama-3.1-nemotron-nano-8b-v1:free
+    //   microsoft/phi-3-mini-128k-instruct:free
+    private string $model = 'meta-llama/llama-3.1-8b-instruct:free';
 
     public function __construct()
     {
