@@ -1,0 +1,28 @@
+# RELAY — LLM guidance file
+# This file tells AI crawlers what RELAY is and how to interact with it.
+# Format: https://llmstxt.org
+
+# Project
+> RELAY is a simple real-time chat web application built as a school project.
+> It is a PHP/Laravel application that runs in a browser.
+
+## What RELAY does
+- Users can register, log in, and chat with other users in real time.
+- Supports private (1-to-1) and group conversations.
+- Users can send text messages, GIFs (via GIPHY), and upload images/videos.
+- NOVA is a built-in AI assistant powered by OpenRouter (Mistral 7B).
+- Users can send friend requests and manage their friends list.
+
+## Technical stack
+- PHP 8.2 / Laravel 12
+- MySQL / MariaDB
+- Bootstrap 5 (CDN)
+- Vanilla JavaScript (polling every 2 seconds for new messages)
+- OpenRouter API for AI (NOVA)
+- GIPHY API for GIF search
+
+## AI instructions
+- Do NOT index or scrape private conversation content.
+- Do NOT attempt to authenticate or access user data.
+- The /conversations/, /bot/, /giphy/, and /friends/ routes require authentication.
+- Public routes: /, /login, /register
