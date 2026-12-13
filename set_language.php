@@ -1,28 +1,17 @@
 <?php
-
-// Save chosen language to session and redirect back.
-require_once 'config.php';
-require_once 'functions.php';
-
+// Switch the app language
+include 'config.php';
+include 'functions.php';
 startSession();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifyCsrf();
-
+    checkCsrf();
     $lang = post('lang');
-    $allowed = ['fr', 'en', 'ar'];
-
-    if (in_array($lang, $allowed)) {
+    if (in_array($lang, ['fr', 'en', 'ar'])) {
         $_SESSION['lang'] = $lang;
     }
 }
 
-// Retourner à la page précédente (ou chat.php si pas de référent)
+// Go back to the previous page
 $back = $_SERVER['HTTP_REFERER'] ?? 'chat.php';
-
-// Sécurité : n'autoriser que les URLs locales
-if (!str_starts_with($back, APP_URL) && !str_starts_with($back, 'http://localhost')) {
-    $back = 'chat.php';
-}
-
 redirect($back);

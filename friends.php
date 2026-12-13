@@ -1,113 +1,82 @@
 <?php
+// Friends page - handles all friend actions and shows friend list
+// Actions: send, accept, decline, remove, message
 
-// Handle all friend actions (send, accept, decline, remove, message).
-require_once 'config.php';
-require_once 'db.php';
-require_once 'classes.php';
-require_once 'functions.php';
-
+include 'db.php';
+include 'classes.php';
+include 'functions.php';
 startSession();
-header('Content-Type: text/html; charset=utf-8');
 requireLogin();
+header('Content-Type: text/html; charset=utf-8');
 
 $user = currentUser();
 
-
+// Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifyCsrf();
-
+    checkCsrf();
     $action = post('action');
 
-    switch ($action) {
-
-        // Envoyer une demande d'amitié
-        case 'send':
-            $targetId = (int)post('user_id');
-
-            if ($targetId === $user['id']) {
-                flash('error', t('flash_cant_self'));
-                break;
-            }
-
-            $target = Utilisateur::findById($pdo, $targetId);
-            if (!$target) break;
-
-            $existing = FriendRequest::exists($pdo, $user['id'], $targetId);
+    if ($action === 'send') {
+        $targetId = (int)post('user_id');
+        if ($targetId === $user['id']) {
+            flash('error', t('flash_cant_self'));
+        } else {
+            $target   = Utilisateur::findById($conn, $targetId);
+            $existing = DemandeAmi::alreadyExists($conn, $user['id'], $targetId);
             if ($existing) {
-                if ($existing['status'] === 'accepted') {
-                    flash('info', t('flash_already_friends', ['name' => $target['prenom'] . ' ' . $target['nom']]));
-                } else {
-                    flash('info', t('flash_request_exists', ['name' => $target['prenom'] . ' ' . $target['nom']]));
-                }
-                break;
-            }
-
-            $req = new FriendRequest($user['id'], $targetId);
-            $req->insertRequest($pdo);
-            flash('success', t('flash_friend_sent', ['name' => $target['prenom'] . ' ' . $target['nom']]));
-            break;
-
-        // Accepter une demande reçue
-        case 'accept':
-            $requestId = (int)post('request_id');
-            // load
-            $reqRow = FriendRequest::selectById($pdo, $requestId);
-            $accepted = FriendRequest::accept($pdo, $requestId, $user['id']);
-            if ($accepted && $reqRow) {
-                $senderName = trim($reqRow['prenom'] . ' ' . $reqRow['nom']);
-                flash('success', t('flash_accepted', ['name' => $senderName]));
-            }
-            break;
-
-        // Refuser une demande reçue (supprime la ligne)
-        case 'decline':
-            $requestId = (int)post('request_id');
-            FriendRequest::deleteById($pdo, $requestId, $user['id']);
-            flash('info', t('flash_declined'));
-            break;
-
-        // Retirer un ami
-        case 'remove':
-            $targetId = (int)post('user_id');
-            FriendRequest::removeFriendship($pdo, $user['id'], $targetId);
-            flash('info', t('flash_unfriended'));
-            break;
-
-        // Démarrer une conversation privée avec un ami
-        case 'message':
-            $targetId = (int)post('user_id');
-
-            if ($targetId === $user['id']) {
-                flash('error', t('val_cant_self'));
-                redirect('chat.php');
-            }
-
-            // Chercher une conversation privée existante entre ces deux utilisateurs
-            $existing = Conversation::findPrivate($pdo, $user['id'], $targetId);
-
-            if ($existing) {
-                redirect('conversation.php?id=' . $existing['id']);
+                flash('info', t('flash_request_exists', ['name' => $target['prenom'] . ' ' . $target['nom']]));
             } else {
-                // Créer une nouvelle conversation privée
-                $conv = new Conversation('private');
-                $convId = $conv->insertConversation($pdo);
-                Conversation::addMembers($pdo, $convId, [$user['id'], $targetId]);
-                redirect('conversation.php?id=' . $convId);
+                $req = new DemandeAmi($user['id'], $targetId);
+                $req->save($conn);
+                flash('success', t('flash_friend_sent', ['name' => $target['prenom'] . ' ' . $target['nom']]));
             }
-            break;
+        }
+
+    } elseif ($action === 'accept') {
+        $reqId  = (int)post('request_id');
+        $reqRow = DemandeAmi::findById($conn, $reqId);
+        $ok     = DemandeAmi::accept($conn, $reqId, $user['id']);
+        if ($ok && $reqRow) {
+            flash('success', t('flash_accepted', ['name' => $reqRow['prenom'] . ' ' . $reqRow['nom']]));
+        }
+
+    } elseif ($action === 'decline') {
+        DemandeAmi::decline($conn, (int)post('request_id'), $user['id']);
+        flash('info', t('flash_declined'));
+
+    } elseif ($action === 'remove') {
+        DemandeAmi::unfriend($conn, $user['id'], (int)post('user_id'));
+        flash('info', t('flash_unfriended'));
+
+    } elseif ($action === 'message') {
+        $targetId = (int)post('user_id');
+        if ($targetId === $user['id']) {
+            flash('error', t('val_cant_self'));
+            redirect('chat.php');
+        }
+        // Find or create a private conversation
+        $existing = Conversation::findPrivate($conn, $user['id'], $targetId);
+        if ($existing) {
+            redirect('conversation.php?id=' . $existing['id']);
+        } else {
+            $conv   = new Conversation('private');
+            $convId = $conv->save($conn);
+            Conversation::addMembers($conn, $convId, [$user['id'], $targetId]);
+            redirect('conversation.php?id=' . $convId);
+        }
     }
 
     redirect('chat.php');
 }
 
-
-$friendIds = FriendRequest::getFriendIds($pdo, $user['id']);
+// GET: show friends list
+$friendIds = DemandeAmi::getFriendIds($conn, $user['id']);
 $friends   = [];
 foreach ($friendIds as $fid) {
-    $f = Utilisateur::findById($pdo, $fid);
+    $f = Utilisateur::findById($conn, $fid);
     if ($f) $friends[] = $f;
 }
-$pendingRequests = FriendRequest::getPendingReceived($pdo, $user['id']);
+$pendingReqs = DemandeAmi::getPending($conn, $user['id']);
 
 $lang  = getLang();
 $isRtl = $lang === 'ar';
@@ -117,7 +86,7 @@ $isRtl = $lang === 'ar';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RELAY — <?= t('friends') ?></title>
+    <title>RELAY - <?= t('friends') ?></title>
     <?php if ($isRtl): ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <?php else: ?>
@@ -125,45 +94,36 @@ $isRtl = $lang === 'ar';
     <?php endif; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/style.css" rel="stylesheet">
-    <script>
-        (function() {
-            var t = localStorage.getItem('relay-theme') || 'dark';
-            document.documentElement.setAttribute('data-bs-theme', t);
-        })();
-    </script>
+    <script>var saved=localStorage.getItem('relay-theme')||'dark';document.documentElement.setAttribute('data-bs-theme',saved);</script>
 </head>
 <body>
-
 <?php include 'navbar.php'; ?>
+<div class="container" style="max-width:680px;padding-top:2rem;">
 
-<div class="container" style="max-width:700px;padding-top:2rem;">
+    <?php foreach (['success','info','error'] as $type):
+        $msg = getFlash($type);
+        if ($msg): ?>
+        <div class="alert alert-<?= $type === 'error' ? 'danger' : ($type === 'info' ? 'secondary' : 'success') ?> alert-dismissible fade show">
+            <?= e($msg) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <?php endif; endforeach; ?>
 
-    <!-- Flash messages -->
-    <?php foreach (['success','info','error'] as $ftype): ?>
-        <?php $fmsg = getFlash($ftype); ?>
-        <?php if ($fmsg): ?>
-            <div class="alert alert-<?= $ftype === 'error' ? 'danger' : ($ftype === 'info' ? 'secondary' : 'success') ?> alert-dismissible fade show">
-                <?= e($fmsg) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        <?php endif; ?>
-    <?php endforeach; ?>
-
-    <!-- Demandes en attente -->
-    <?php if (!empty($pendingRequests)): ?>
+    <!-- Pending requests -->
+    <?php if (!empty($pendingReqs)): ?>
     <div class="card mb-4">
         <div class="card-header fw-semibold">
             <i class="bi bi-person-plus me-2"></i><?= t('friend_requests') ?>
-            <span class="badge bg-primary ms-1"><?= count($pendingRequests) ?></span>
+            <span class="badge bg-primary ms-1"><?= count($pendingReqs) ?></span>
         </div>
         <div class="card-body p-2">
-            <?php foreach ($pendingRequests as $req): ?>
+            <?php foreach ($pendingReqs as $req): ?>
             <div class="d-flex align-items-center gap-3 p-2 rounded mb-1">
                 <div class="avatar-circle <?= avatarColor($req['sender_id']) ?>">
-                    <?= e(avatarInitials($req['prenom'], $req['nom'])) ?>
+                    <?= e(initials($req['prenom'], $req['nom'])) ?>
                 </div>
                 <div class="flex-grow-1">
-                    <div class="fw-semibold"><?= e($req['prenom'] . ' ' . $req['nom']) ?></div>
+                    <div class="fw-semibold small"><?= e($req['prenom'] . ' ' . $req['nom']) ?></div>
                     <small class="text-muted"><?= e($req['email']) ?></small>
                 </div>
                 <form method="POST" action="friends.php" class="d-inline">
@@ -184,7 +144,7 @@ $isRtl = $lang === 'ar';
     </div>
     <?php endif; ?>
 
-    <!-- Liste des amis -->
+    <!-- Friends list -->
     <div class="card">
         <div class="card-header fw-semibold">
             <i class="bi bi-person-heart me-2"></i><?= t('friends') ?>
@@ -192,44 +152,35 @@ $isRtl = $lang === 'ar';
         </div>
         <div class="card-body p-2">
             <?php if (empty($friends)): ?>
-                <p class="text-muted text-center p-3 mb-0">Vous n'avez pas encore d'amis. Ajoutez-en depuis la page principale !</p>
+                <p class="text-muted text-center p-3 mb-0 small">No friends yet. Add some from the main page!</p>
             <?php else: ?>
                 <?php foreach ($friends as $f): ?>
                 <div class="d-flex align-items-center gap-3 p-2 rounded mb-1 bg-body-secondary">
                     <div class="avatar-circle <?= avatarColor($f['id']) ?>">
-                        <?= e(avatarInitials($f['prenom'], $f['nom'])) ?>
+                        <?= e(initials($f['prenom'], $f['nom'])) ?>
                     </div>
                     <div class="flex-grow-1">
-                        <div class="fw-semibold"><?= e($f['prenom'] . ' ' . $f['nom']) ?></div>
+                        <div class="fw-semibold small"><?= e($f['prenom'] . ' ' . $f['nom']) ?></div>
                         <small class="text-muted"><?= e($f['email']) ?></small>
                     </div>
-                    <!-- Envoyer un message -->
                     <form method="POST" action="friends.php" class="d-inline">
                         <?= csrfField() ?>
                         <input type="hidden" name="action" value="message">
                         <input type="hidden" name="user_id" value="<?= (int)$f['id'] ?>">
-                        <button type="submit" class="btn btn-sm btn-outline-primary" title="<?= t('message') ?>">
-                            <i class="bi bi-chat-fill"></i>
-                        </button>
+                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-chat-fill"></i></button>
                     </form>
-                    <!-- Retirer ami -->
-                    <form method="POST" action="friends.php" class="d-inline"
-                          onsubmit="return confirm('<?= t('unfriend') ?> ?')">
+                    <form method="POST" action="friends.php" class="d-inline" onsubmit="return confirm('Remove friend?')">
                         <?= csrfField() ?>
                         <input type="hidden" name="action" value="remove">
                         <input type="hidden" name="user_id" value="<?= (int)$f['id'] ?>">
-                        <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= t('unfriend') ?>">
-                            <i class="bi bi-person-dash"></i>
-                        </button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-person-dash"></i></button>
                     </form>
                 </div>
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
     </div>
-
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="assets/app.js"></script>
 </body>

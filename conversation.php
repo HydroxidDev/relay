@@ -1,33 +1,26 @@
 <?php
+// Shows a single conversation with all its messages
+// JS polls every 2 seconds for new messages (see assets/app.js)
 
-// Show a conversation and its messages. Polling is started from here.
-require_once 'config.php';
-require_once 'db.php';
-require_once 'classes.php';
-require_once 'functions.php';
-
+include 'db.php';
+include 'classes.php';
+include 'functions.php';
 startSession();
-header('Content-Type: text/html; charset=utf-8');
 requireLogin();
+header('Content-Type: text/html; charset=utf-8');
 
 $user   = currentUser();
 $convId = (int)get('id');
+if (!$convId) redirect('chat.php');
 
-if (!$convId) {
-    redirect('chat.php');
-}
+// Security: getForUserById() returns false if this user is not a member
+$conv = Conversation::getForUserById($conn, $convId, $user['id']);
+if (!$conv) redirect('chat.php');
 
-// Vérification d'autorisation : l'utilisateur doit appartenir à la conversation
-$conv = Conversation::findForUser($pdo, $convId, $user['id']);
-if (!$conv) {
-    // L'utilisateur n'est pas membre → redirection silencieuse
-    redirect('chat.php');
-}
+$members  = Conversation::getMembers($conn, $convId);
+$messages = Message::getAll($conn, $convId);
 
-// load
-$members = Conversation::getMembers($pdo, $convId);
-
-// determine
+// Figure out the conversation display name
 if ($conv['type'] === 'private') {
     $displayName = t('private');
     foreach ($members as $m) {
@@ -40,25 +33,19 @@ if ($conv['type'] === 'private') {
     $displayName = $conv['titre'] ?? t('group');
 }
 
-// load
-$messages = Message::selectForConversation($pdo, $convId);
-
-// Dernier timestamp (pour démarrer le polling)
-$lastTimestamp = '';
-if (!empty($messages)) {
-    $lastTimestamp = end($messages)['envoye_le'];
-}
+// Timestamp of the last message - polling starts from here
+$lastTs    = !empty($messages) ? end($messages)['envoye_le'] : '';
+$gifOk     = defined('GIPHY_KEY') && GIPHY_KEY !== '';
 
 $lang  = getLang();
 $isRtl = $lang === 'ar';
-$gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>" data-bs-theme="dark" dir="<?= $isRtl ? 'rtl' : 'ltr' ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RELAY — <?= e($displayName) ?></title>
+    <title>RELAY - <?= e($displayName) ?></title>
     <?php if ($isRtl): ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <?php else: ?>
@@ -67,10 +54,8 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/style.css" rel="stylesheet">
     <script>
-        (function() {
-            var t = localStorage.getItem('relay-theme') || 'dark';
-            document.documentElement.setAttribute('data-bs-theme', t);
-        })();
+        var saved = localStorage.getItem('relay-theme') || 'dark';
+        document.documentElement.setAttribute('data-bs-theme', saved);
     </script>
 </head>
 <body>
@@ -79,11 +64,9 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
 
 <div class="d-flex flex-column" style="height:calc(100vh - 56px);">
 
-    <!-- En-tête de la conversation -->
+    <!-- Conversation header -->
     <div class="bg-body border-bottom px-3 py-2 d-flex align-items-center gap-3 shadow-sm flex-shrink-0">
-        <a href="chat.php" class="text-muted text-decoration-none">
-            <i class="bi bi-arrow-left fs-5"></i>
-        </a>
+        <a href="chat.php" class="text-muted text-decoration-none"><i class="bi bi-arrow-left fs-5"></i></a>
         <div class="avatar-circle <?= avatarColor($convId) ?>">
             <?php if ($conv['type'] === 'group'): ?>
                 <i class="bi bi-people-fill" style="font-size:.8rem;"></i>
@@ -102,7 +85,7 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
         </div>
     </div>
 
-    <!-- Zone de messages -->
+    <!-- Messages area -->
     <div id="messages-container" class="flex-grow-1">
 
         <?php if (empty($messages)): ?>
@@ -112,71 +95,52 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
                 <small><?= t('be_first') ?></small>
             </div>
         <?php else: ?>
-            <?php foreach ($messages as $msg): ?>
-            <?php
-            $isMine   = (int)$msg['user_id'] === $user['id'];
-            $initials = $msg['prenom'] ? avatarInitials($msg['prenom'], $msg['nom'] ?? '') : 'N';
-            $authorColor = avatarColor($msg['user_id'] ?? 0);
+            <?php foreach ($messages as $msg):
+                $isMine  = (int)$msg['user_id'] === $user['id'];
+                $initStr = $msg['prenom'] ? initials($msg['prenom'], $msg['nom'] ?? '') : 'N';
+                $aColor  = avatarColor($msg['user_id'] ?? 0);
             ?>
-            <div class="msg-row <?= $isMine ? 'justify-content-end' : 'justify-content-start' ?>"
-                 data-message-id="<?= (int)$msg['id'] ?>">
+            <div class="msg-row <?= $isMine ? 'justify-content-end' : 'justify-content-start' ?>" data-id="<?= (int)$msg['id'] ?>">
 
-                <!-- Avatar gauche (messages des autres) -->
                 <?php if (!$isMine): ?>
-                <div class="avatar-circle <?= $authorColor ?> flex-shrink-0"
-                     style="width:28px;height:28px;font-size:.65rem;align-self:flex-end;">
-                    <?= e($initials) ?>
+                <div class="avatar-circle <?= $aColor ?> flex-shrink-0" style="width:28px;height:28px;font-size:.6rem;align-self:flex-end;">
+                    <?= e($initStr) ?>
                 </div>
                 <?php endif; ?>
 
-                <!-- Contenu du message -->
                 <div class="msg-wrap <?= $isMine ? 'align-items-end' : 'align-items-start' ?>">
 
                     <?php if (!$isMine && $conv['type'] === 'group'): ?>
-                        <small class="text-muted mb-1 ms-1">
-                            <?= e($msg['prenom'] ? $msg['prenom'] . ' ' . $msg['nom'] : 'NOVA') ?>
-                        </small>
+                        <small class="text-muted mb-1 ms-1"><?= e($msg['prenom'] . ' ' . ($msg['nom'] ?? '')) ?></small>
                     <?php endif; ?>
 
                     <?php if ($msg['type'] === 'gif'): ?>
-                        <div class="bubble-gif">
-                            <img src="<?= e($msg['contenu']) ?>" alt="GIF" loading="lazy">
-                        </div>
+                        <div class="bubble-gif"><img src="<?= e($msg['contenu']) ?>" alt="GIF" loading="lazy"></div>
 
                     <?php elseif ($msg['type'] === 'media'): ?>
                         <div class="msg-media">
                             <?php if ($msg['media_type'] === 'image'): ?>
-                                <img src="<?= e(Message::getMediaUrl($msg['media_path'])) ?>"
-                                     alt="Image" loading="lazy"
-                                     onclick="window.open(this.src,'_blank')" title="Click to open full size">
+                                <img src="<?= e(Message::mediaUrl($msg['media_path'])) ?>" alt="Image" loading="lazy" onclick="window.open(this.src,'_blank')">
                             <?php else: ?>
                                 <video controls>
-                                    <source src="<?= e(Message::getMediaUrl($msg['media_path'])) ?>">
+                                    <source src="<?= e(Message::mediaUrl($msg['media_path'])) ?>">
                                     <?= t('browser_no_video') ?>
                                 </video>
                             <?php endif; ?>
                             <?php if ($msg['contenu']): ?>
-                                <div class="<?= $isMine ? 'bubble-mine' : 'bubble-theirs' ?> mt-1">
-                                    <?= e($msg['contenu']) ?>
-                                </div>
+                                <div class="<?= $isMine ? 'bubble-mine' : 'bubble-theirs' ?> mt-1"><?= e($msg['contenu']) ?></div>
                             <?php endif; ?>
                         </div>
 
                     <?php else: ?>
-                        <div class="<?= $isMine ? 'bubble-mine' : 'bubble-theirs' ?>">
-                            <?= e($msg['contenu']) ?>
-                        </div>
+                        <div class="<?= $isMine ? 'bubble-mine' : 'bubble-theirs' ?>"><?= e($msg['contenu']) ?></div>
                     <?php endif; ?>
 
-                    <div class="msg-time <?= $isMine ? 'text-end' : '' ?>">
-                        <?= formatTime($msg['envoye_le']) ?>
-                    </div>
+                    <div class="msg-time <?= $isMine ? 'text-end' : '' ?>"><?= timeOnly($msg['envoye_le']) ?></div>
                 </div>
 
-                <!-- Avatar droit (mes messages) -->
                 <?php if ($isMine): ?>
-                <div class="avatar-circle <?= avatarColor($user['id']) ?> flex-shrink-0"
-                     style="width:28px;height:28px;font-size:.65rem;align-self:flex-end;">
+                <div class="avatar-circle <?= avatarColor($user['id']) ?> flex-shrink-0" style="width:28px;height:28px;font-size:.6rem;align-self:flex-end;">
                     <?= e($user['initials']) ?>
                 </div>
                 <?php endif; ?>
@@ -184,77 +148,64 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
             <?php endforeach; ?>
         <?php endif; ?>
 
-        <div id="polling-anchor"></div>
+        <div id="poll-anchor"></div>
     </div>
 
-    <!-- Barre d'envoi de message -->
+    <!-- Message input bar -->
     <div id="chat-input-bar" class="flex-shrink-0">
 
-        <!-- Prévisualisation du fichier sélectionné -->
+        <!-- File preview (shown when a file is selected) -->
         <div id="media-preview" class="mb-2 d-none">
             <div class="d-inline-flex align-items-center gap-2 bg-body-secondary rounded-3 p-2">
-                <img id="media-preview-img" src="" alt="" style="height:60px;border-radius:.5rem;display:none;">
-                <span id="media-preview-name" class="small text-muted"></span>
-                <button type="button" id="media-cancel" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-x-lg"></i>
-                </button>
+                <img id="preview-img" src="" alt="" style="height:60px;border-radius:.4rem;display:none;">
+                <span id="preview-name" class="small text-muted"></span>
+                <button type="button" id="cancel-media" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-lg"></i></button>
             </div>
         </div>
 
-        <form method="POST" action="send_message.php"
-              id="message-form" enctype="multipart/form-data"
-              class="d-flex align-items-end gap-2">
+        <form method="POST" action="send_message.php" id="msg-form" enctype="multipart/form-data" class="d-flex align-items-end gap-2">
             <?= csrfField() ?>
             <input type="hidden" name="conversation_id" value="<?= (int)$convId ?>">
             <input type="hidden" name="gif_url" id="gif_url" value="">
-
-            <!-- Champ fichier caché (déclenché par le bouton trombone) -->
-            <input type="file" name="media_file" id="media-file-input" class="d-none"
+            <input type="file" name="media_file" id="file-input" class="d-none"
                    accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm">
 
-            <textarea name="contenu" id="message-input" rows="1"
+            <textarea name="contenu" id="msg-input" rows="1"
                       placeholder="<?= t('type_message') ?>" maxlength="5000"
                       class="form-control flex-grow-1"
-                      style="resize:none;max-height:128px;overflow-y:auto;"></textarea>
+                      style="resize:none;max-height:120px;overflow-y:auto;"></textarea>
 
-            <button type="button" id="attach-btn" class="btn btn-outline-secondary flex-shrink-0"
-                    title="<?= t('attach_file') ?>">
+            <button type="button" id="attach-btn" class="btn btn-outline-secondary flex-shrink-0" title="<?= t('attach_file') ?>">
                 <i class="bi bi-paperclip"></i>
             </button>
 
-            <?php if ($gifEnabled): ?>
+            <?php if ($gifOk): ?>
             <button type="button" id="gif-btn" class="btn btn-outline-secondary flex-shrink-0"
-                    data-bs-toggle="modal" data-bs-target="#gifModal"
-                    title="<?= t('send_gif') ?>">
+                    data-bs-toggle="modal" data-bs-target="#gifModal">
                 <i class="bi bi-image-fill"></i>
             </button>
             <?php endif; ?>
 
-            <button type="submit" class="btn btn-primary flex-shrink-0" title="<?= t('send') ?>">
+            <button type="submit" class="btn btn-primary flex-shrink-0">
                 <i class="bi bi-send-fill"></i>
             </button>
         </form>
     </div>
 </div>
 
-<!-- Modal GIF -->
-<?php if ($gifEnabled): ?>
+<!-- GIF search modal -->
+<?php if ($gifOk): ?>
 <div class="modal fade" id="gifModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title">
-                    <i class="bi bi-image-fill me-2"></i><?= t('gif_modal_title') ?>
-                </h5>
+                <h5 class="modal-title"><i class="bi bi-image-fill me-2"></i><?= t('gif_modal_title') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="input-group mb-3">
-                    <input type="text" id="gif-search-input" class="form-control"
-                           placeholder="<?= t('gif_search_placeholder') ?>">
-                    <button class="btn btn-primary" type="button" id="gif-search-btn">
-                        <i class="bi bi-search"></i>
-                    </button>
+                    <input type="text" id="gif-search" class="form-control" placeholder="<?= t('gif_search_placeholder') ?>">
+                    <button class="btn btn-primary" type="button" id="gif-search-btn"><i class="bi bi-search"></i></button>
                 </div>
                 <p id="gif-status" class="text-muted small text-center d-none"><?= t('gif_searching') ?></p>
                 <div id="gif-grid" class="gif-grid"></div>
@@ -266,6 +217,7 @@ $gifEnabled = defined('GIPHY_KEY') && GIPHY_KEY !== '';
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+// Config object passed from PHP to JavaScript
 var RELAY = {
     pollUrl:    'poll_messages.php?conversation_id=<?= (int)$convId ?>',
     giphyUrl:   'giphy.php',
@@ -273,13 +225,12 @@ var RELAY = {
     myId:       <?= (int)$user['id'] ?>,
     myInitials: <?= json_encode($user['initials']) ?>,
     myColor:    <?= (int)$user['id'] % 5 ?>,
-    lastTs:     <?= json_encode($lastTimestamp) ?>,
-    gifEnabled: <?= $gifEnabled ? 'true' : 'false' ?>,
+    lastTs:     <?= json_encode($lastTs) ?>,
+    gifEnabled: <?= $gifOk ? 'true' : 'false' ?>,
     i18n: {
         gif_no_results: <?= json_encode(t('gif_no_results')) ?>,
         gif_error:      <?= json_encode(t('gif_error')) ?>,
         gif_searching:  <?= json_encode(t('gif_searching')) ?>,
-        gif_selected:   <?= json_encode(t('gif_selected')) ?>,
         no_video:       <?= json_encode(t('browser_no_video')) ?>
     }
 };

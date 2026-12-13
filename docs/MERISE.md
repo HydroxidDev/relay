@@ -1,271 +1,240 @@
-# RELAY — Conception MERISE 2 complète
-
-Projet scolaire · PHP natif · MySQL · 3IIR
+# RELAY — Conception MERISE 2
 
 ---
 
-## 0. Introduction à MERISE 2
+## 0. What is MERISE?
 
-> **Diagrammes visuels (SVG) :** ouvrez `docs/diagrams/index.html` dans votre navigateur pour voir et télécharger tous les diagrammes dessinés.
-> - `docs/diagrams/MCD.svg` — Modèle Conceptuel des Données
-> - `docs/diagrams/MLD.svg` — Modèle Logique des Données  
-> - `docs/diagrams/MCT.svg` — Modèle Conceptuel des Traitements
-> - `docs/diagrams/CVO.svg` — Cycle de Vie des Objets
-> - `docs/diagrams/UML_Classes.svg` — Diagramme UML de classes PHP
+MERISE is a French method for designing information systems.
+It separates **data** (what the system stores) from **processes** (what the system does).
+It works in levels, from abstract to technical:
 
-MERISE est une méthode française de conception de systèmes d'information.
-Elle sépare strictement les **données** (ce que le système mémorise) des **traitements** (ce que le système fait), et procède par niveaux d'abstraction :
-
-| Niveau | Question | Modèles données | Modèles traitements |
+| Level | Question | Data model | Process model |
 |---|---|---|---|
-| Conceptuel | **Quoi ?** (métier pur, sans contrainte technique) | MCD | MCT / MCTA |
-| Logique/Organisationnel | **Qui, Où, Quand ?** | MLD | MOT |
-| Physique | **Comment ?** (implémentation) | MPD | MOpT |
+| Conceptual | **What?** (pure business, no tech) | MCD | MCT |
+| Logical / Org. | **Who, where, when?** | MLD | MOT |
+| Physical | **How?** (actual SQL) | MPD | — |
 
-**Mérise 2** enrichit Merise 1 en ajoutant : l'héritage (généralisation/spécialisation), les contraintes intra- et inter-associations (CIF), le Cycle de Vie des Objets (CVO), et les liens explicites entre données et traitements (MCTA).
-
----
-
-## 1. Dictionnaire de données
-
-Le dictionnaire recense **toutes** les données mémorisées par RELAY, avec leur type, taille et contraintes.
-
-| Mnémonique | Désignation | Type | Taille | Contrainte |
-|---|---|---|---|---|
-| id_utilisateur | Identifiant utilisateur | Entier | Auto | PK, NOT NULL |
-| nom | Nom de famille | Texte | 100 | NOT NULL |
-| prenom | Prénom | Texte | 100 | NOT NULL |
-| email | Adresse email (login) | Texte | 255 | UNIQUE, NOT NULL |
-| password | Hash bcrypt du mot de passe | Texte | 255 | NOT NULL |
-| role | Niveau d'accès | Enum | — | 'user' \| 'admin' |
-| avatar | Chemin image de profil | Texte | 255 | Nullable |
-| bot_messages_used | Compteur quotidien NOVA | Entier | — | DEFAULT 0 |
-| bot_reset_date | Date du dernier reset quotidien | Date | — | Nullable |
-| date_inscription | Date de création du compte | DateTime | — | DEFAULT NOW() |
-| id_conversation | Identifiant conversation | Entier | Auto | PK, NOT NULL |
-| type_conv | Type de conversation | Enum | — | 'private' \| 'group' |
-| titre_conv | Nom du groupe | Texte | 150 | NULL si privé |
-| date_creation_conv | Date de création | DateTime | — | DEFAULT NOW() |
-| date_modif_conv | Date du dernier message | DateTime | — | DEFAULT NOW() |
-| rejoint_le | Date d'entrée dans la conversation | DateTime | — | DEFAULT NOW() |
-| id_message | Identifiant message | Entier | Auto | PK, NOT NULL |
-| contenu | Texte ou URL GIF | Texte long | — | NOT NULL |
-| type_message | Nature du message | Enum | — | 'text' \| 'gif' \| 'media' |
-| media_path | Chemin du fichier uploadé | Texte | 500 | Nullable |
-| media_type | Type du média | Enum | — | 'image' \| 'video' |
-| date_envoi | Date et heure d'envoi | DateTime | — | DEFAULT NOW() |
-| id_demande | Identifiant demande d'amitié | Entier | Auto | PK, NOT NULL |
-| statut_demande | État de la demande | Enum | — | 'pending' \| 'accepted' |
-| date_demande | Date de la demande | DateTime | — | DEFAULT NOW() |
-| id_nova | Identifiant entrée historique NOVA | Entier | Auto | PK, NOT NULL |
-| nova_role | Rôle dans l'échange NOVA | Enum | — | 'user' \| 'assistant' |
-| nova_content | Contenu du message NOVA | Texte long | — | NOT NULL |
-| nova_created_at | Horodatage du message NOVA | DateTime | — | DEFAULT NOW() |
+**MERISE 2** adds: inheritance, CIF constraints, CVO (object lifecycle), and explicit links between data and processes (MCTA).
 
 ---
 
-## 2. Règles de gestion (RG)
+## 1. Data Dictionary
 
-Les règles de gestion définissent les contraintes métier de RELAY. Chaque règle est identifiée et tracée jusqu'au MCD.
+Every piece of data the system stores:
 
-### Utilisateurs
-- **RG01** : Un utilisateur s'identifie par son email (unique dans le système). → Contrainte UNIQUE sur `email`.
-- **RG02** : Le mot de passe est toujours stocké haché (bcrypt). Jamais en clair.
-- **RG03** : Un utilisateur a un rôle parmi : `user` ou `admin`. → Enum + DEFAULT 'user'.
-- **RG04** : Un utilisateur peut utiliser NOVA au maximum 10 fois **par jour** ; le compteur se remet à zéro chaque nouveau jour. → `bot_messages_used` + `bot_reset_date`.
-- **RG05** : Un administrateur peut modifier le rôle d'autres utilisateurs, mais pas le sien.
-- **RG06** : Un administrateur peut supprimer des utilisateurs, mais pas son propre compte.
+| Name | Description | Type | Constraint |
+|---|---|---|---|
+| id_utilisateur | Unique user ID | Integer | PK, auto |
+| nom | Last name | Text (100) | NOT NULL |
+| prenom | First name | Text (100) | NOT NULL |
+| email | Email (login) | Text (255) | UNIQUE, NOT NULL |
+| password | Bcrypt hash | Text (255) | NOT NULL |
+| role | Access level | Enum | 'user' or 'admin' |
+| avatar | Profile picture path | Text | Nullable |
+| bot_messages_used | NOVA daily counter | Integer | Default 0 |
+| bot_reset_date | Last daily reset | Date | Nullable |
+| date_inscription | Account creation date | DateTime | Default NOW() |
+| id_conversation | Unique conversation ID | Integer | PK, auto |
+| type_conv | Conversation type | Enum | 'private' or 'group' |
+| titre_conv | Group name | Text (150) | NULL if private |
+| date_creation | Creation date | DateTime | Default NOW() |
+| updated_at | Last activity date | DateTime | Default NOW() |
+| rejoint_le | Date user joined conv. | DateTime | Default NOW() |
+| id_message | Unique message ID | Integer | PK, auto |
+| contenu | Message text or GIF URL | Text | NOT NULL |
+| type_message | Message type | Enum | 'text', 'gif', 'media' |
+| media_path | Uploaded file path | Text | Nullable |
+| media_type | Media kind | Enum | 'image' or 'video' |
+| envoye_le | Send date/time | DateTime | Default NOW() |
+| id_demande | Unique friend request ID | Integer | PK, auto |
+| statut | Request status | Enum | 'pending' or 'accepted' |
+| date_demande | Request date | DateTime | Default NOW() |
+| id_nova | Nova history entry ID | Integer | PK, auto |
+| nova_role | Who said it | Enum | 'user' or 'assistant' |
+| nova_content | Message content | Text | NOT NULL |
+| nova_date | When it was said | DateTime | Default NOW() |
 
-### Conversations
-- **RG07** : Une conversation est privée (exactement 2 membres) ou de groupe (≥ 2 membres). → Enum `type_conv`.
-- **RG08** : Il ne peut exister qu'une seule conversation privée entre deux utilisateurs donnés. → `findPrivate()` + redirection.
-- **RG09** : Un utilisateur ne peut pas créer une conversation avec lui-même. → Vérification applicative.
-- **RG10** : Un utilisateur ne peut lire ou envoyer des messages que dans ses propres conversations. → `findForUser()` retourne NULL si non-membre.
-- **RG11** : Le titre est obligatoire pour un groupe, absent (NULL) pour une conversation privée.
+---
 
-### Messages
-- **RG12** : Un message appartient à exactement une conversation. → FK `conversation_id` NOT NULL.
-- **RG13** : Un message texte ne peut pas dépasser 5 000 caractères.
-- **RG14** : Un fichier uploadé ne peut pas dépasser 20 Mo.
-- **RG15** : Extensions autorisées : jpg, jpeg, png, gif, webp, mp4, mov, webm.
-- **RG16** : Le type MIME réel est vérifié côté serveur (pas seulement l'extension du nom).
-- **RG17** : Un message de type `gif` contient une URL GIPHY dans `contenu`.
-- **RG18** : Un message de type `media` contient le chemin relatif dans `media_path`.
+## 2. Business Rules (Règles de Gestion)
 
-### Amis
-- **RG19** : Un utilisateur ne peut pas s'envoyer une demande à lui-même.
-- **RG20** : Il ne peut exister qu'une seule demande entre deux utilisateurs (dans n'importe quel sens). → `UNIQUE(sender_id, receiver_id)` + vérification dans les deux sens.
-- **RG21** : Refuser une demande la supprime définitivement.
-- **RG22** : Retirer un ami supprime la ligne `accepted` dans les deux sens.
+**Users**
+- RG01: Email must be unique across the system.
+- RG02: Passwords are always stored as bcrypt hashes. Never plain text.
+- RG03: A user has role `user` or `admin`.
+- RG04: Each user gets **10 NOVA messages per day**. The counter resets automatically at midnight.
+- RG05: An admin cannot change their own role.
+- RG06: An admin cannot delete their own account from the admin panel.
+
+**Conversations**
+- RG07: A conversation is either private (exactly 2 members) or a group (2+ members).
+- RG08: Only one private conversation can exist between the same two users.
+- RG09: A user cannot start a conversation with themselves.
+- RG10: A user can only read and send messages in conversations they belong to.
+- RG11: A group must have a title. Private conversations have no title (NULL).
+
+**Messages**
+- RG12: A message belongs to exactly one conversation.
+- RG13: Text messages are limited to 5,000 characters.
+- RG14: Uploaded files are limited to 20 MB.
+- RG15: Allowed file types: jpg, jpeg, png, gif, webp, mp4, mov, webm.
+- RG16: The real MIME type is checked server-side (not just the filename extension).
+- RG17: Messages with offensive language are blocked before saving.
+
+**Friends**
+- RG18: A user cannot send a friend request to themselves.
+- RG19: Only one request can exist between two users (in either direction).
+- RG20: Declining a request deletes it permanently.
+- RG21: Removing a friend deletes the accepted relationship in both directions.
 
 ---
 
 ## 3. MCD — Modèle Conceptuel des Données
 
-Le MCD représente les entités (rectangles) et leurs associations (ovales) **sans contrainte technique**.
-
-### Notation (cours EMSI / Merise 2)
-- Rectangle = Entité, identifiant souligné en haut
-- Ovale = Association (nommée par un verbe), peut porter des attributs
-- Cardinalités `min,max` lues depuis l'entité vers l'association
-- Héritage : flèche de la sous-entité vers la super-entité, avec contrainte (DT / DP / ST / SP)
+Entities (rectangles) and associations (ovals). No technical constraints.
+The underlined attribute is the identifier (primary key).
 
 ```
-┌───────────────────────────┐
-│        UTILISATEUR        │
-├───────────────────────────┤
-│ id_utilisateur (souligné) │
-│ nom                       │
-│ prenom                    │
-│ email                     │
-│ password                  │
-│ role                      │
-│ avatar                    │
-│ bot_messages_used         │
-│ bot_reset_date            │
-│ date_inscription          │
-└──────┬────────────┬───────┘
-       │            │
-  1,n  │            │  0,n
-       │            │
-  ┌────┴────┐   ┌───┴──────────────────────────┐
-  │PARTICIPE│   │      DEMANDE_AMI              │
-  │   _A    │   ├──────────────────────────────┤
-  │rejoint  │   │ id_demande (souligné)         │
-  │   _le   │   │ statut_demande               │
-  └────┬────┘   │ date_demande                 │
-       │        │                              │
-  1,n  │        │ 1,n ── UTILISATEUR ── 0,n    │
-       │        │      (sender)  (receiver)    │
-┌──────┴──────────────────────┐
-│        CONVERSATION         │
-├─────────────────────────────┤
-│ id_conversation (souligné)  │
-│ type_conv                   │
-│ titre_conv                  │
-│ date_creation_conv          │
-│ date_modif_conv             │
-└──────────────┬──────────────┘
-               │ 1,n
-               │
-           ┌───┴───┐
-           │CONTIENT│
-           └───┬───┘
-               │ 0,n (un message appartient à 1 conversation)
-               │
-┌──────────────┴──────────────┐
-│          MESSAGE            │
-├─────────────────────────────┤
-│ id_message (souligné)       │
-│ contenu                     │
-│ type_message                │
-│ media_path                  │
-│ media_type                  │
-│ date_envoi                  │
-└──────────────┬──────────────┘
-               │ 0,1 (un message est écrit par 0 ou 1 utilisateur)
-           ┌───┴──────┐
-           │ ECRIT_PAR│
-           └───┬──────┘
-               │
-         (UTILISATEUR — référence ci-dessus)
+┌─────────────────────────┐
+│       UTILISATEUR       │
+├─────────────────────────┤
+│ id_utilisateur          │  ← underlined = identifier
+│ nom                     │
+│ prenom                  │
+│ email ★                 │  ★ = unique
+│ password                │
+│ role                    │
+│ bot_messages_used       │
+│ bot_reset_date          │
+│ date_inscription        │
+└──────────┬──────────────┘
+           │
+      ┌────┴──────┐  1,n ───── 1,n
+      │ PARTICIPE │──────────────────────────────────────────┐
+      │    _A     │  (rejoint_le)                            │
+      └───────────┘                                          │
+                                               ┌─────────────┴───────────┐
+                                               │      CONVERSATION       │
+                                               ├─────────────────────────┤
+                                               │ id_conversation         │
+                                               │ type_conv               │
+                                               │ titre_conv              │
+                                               │ date_creation           │
+                                               │ updated_at              │
+                                               └──────────┬──────────────┘
+                                                          │
+                                                     ┌────┴──────┐  1,n
+                                                     │  CONTIENT │
+                                                     └────┬──────┘  1,1
+                                                          │
+                                               ┌──────────┴──────────────┐
+                                               │        MESSAGE          │
+                                               ├─────────────────────────┤
+                                               │ id_message              │
+                                               │ contenu                 │
+                                               │ type_message            │
+                                               │ media_path              │
+                                               │ media_type              │
+                                               │ envoye_le               │
+                                               └──────────┬──────────────┘
+                                                          │ 0,1
+                                                    ┌─────┴──────┐
+                                                    │ ECRIT_PAR  │
+                                                    └─────┬──────┘ 0,n
+                                                          │
+                                               (UTILISATEUR — same entity)
+
+
+┌───────────────────────┐
+│    DEMANDE_AMI        │   ← reflexive association (self-join)
+├───────────────────────┤
+│ id_demande            │
+│ statut                │
+│ date_demande          │
+│                       │
+│  UTILISATEUR (sender) │── 1,n
+│  UTILISATEUR (receiver)── 0,n
+└───────────────────────┘
+
+┌──────────────────────────────┐
+│         NOVA_HISTORY         │
+├──────────────────────────────┤
+│ id_nova                      │
+│ nova_role (user|assistant)   │
+│ nova_content                 │
+│ nova_date                    │
+└───────────────┬──────────────┘
+                │ 0,n
+          ┌─────┴──────┐
+          │  POSSEDE   │
+          └─────┬──────┘ 1,1
+         (UTILISATEUR)
 ```
 
-**Association réflexive DEMANDE_AMI :**
-Un UTILISATEUR peut envoyer des demandes à d'autres UTILISATEURS et en recevoir.
-La même entité UTILISATEUR participe deux fois à l'association (sender et receiver).
-
-```
-            UTILISATEUR
-           /            \
-      1,n /              \ 0,n
-         /                \
-    (envoie)          (reçoit)
-         \                /
-          \  DEMANDE_AMI /
-           \  id_demande /
-            \ statut    /
-             \date     /
-              ---------
-```
-
-**Table NOVA_HISTORY :**
-Entité associative entre UTILISATEUR et les messages NOVA (historique persistant).
-
-```
-┌────────────────────┐
-│   NOVA_HISTORY     │
-├────────────────────┤
-│ id_nova (souligné) │
-│ nova_role          │
-│ nova_content       │
-│ nova_created_at    │
-└──────┬─────────────┘
-       │ 0,n
-   ┌───┴──────┐
-   │ POSSEDE  │
-   └───┬──────┘
-       │ 1,1
-  (UTILISATEUR)
-```
-
-### Cardinalités complètes
-
-| Association | Entité A | Card. A | Entité B | Card. B | Attributs |
-|---|---|---|---|---|---|
-| PARTICIPE_A | UTILISATEUR | 1,n | CONVERSATION | 1,n | rejoint_le |
-| CONTIENT | CONVERSATION | 1,n | MESSAGE | 1,1 | — |
-| ECRIT_PAR | MESSAGE | 0,1 | UTILISATEUR | 0,n | — |
-| DEMANDE_AMI (sender) | UTILISATEUR | 1,n | DEMANDE_AMI | — | id_demande, statut, date |
-| DEMANDE_AMI (receiver) | UTILISATEUR | 0,n | DEMANDE_AMI | — | — |
-| POSSEDE | UTILISATEUR | 1,1 | NOVA_HISTORY | 0,n | — |
+**Cardinalities explained:**
+- `UTILISATEUR (1,n) ↔ PARTICIPE_A ↔ (1,n) CONVERSATION`
+  → A user belongs to 1 or more conversations. A conversation has 1 or more members.
+- `CONVERSATION (1,n) ↔ CONTIENT ↔ (1,1) MESSAGE`
+  → A conversation contains 1 or more messages. A message belongs to exactly 1 conversation.
+- `MESSAGE (0,1) ↔ ECRIT_PAR ↔ (0,n) UTILISATEUR`
+  → A message is written by 0 or 1 user (0 = system/bot). A user writes 0 or more messages.
+- `DEMANDE_AMI` is a **reflexive association** — the same UTILISATEUR entity appears on both sides (as sender and as receiver).
 
 ---
 
 ## 4. MLD — Modèle Logique des Données
 
-Le MLD traduit le MCD en tables relationnelles. Les associations N:N deviennent des tables pivot. La notation utilise `#` pour les clés étrangères (FK).
+Translation of the MCD into relational tables.
+Notation: `PK` = Primary Key, `FK` = Foreign Key (`#`), `UQ` = Unique.
+N:N associations become a **pivot table**.
 
 ```
-UTILISATEUR (id_utilisateur, nom, prenom, email*, password, role,
-             avatar, bot_messages_used, bot_reset_date, date_inscription)
-  * email → UNIQUE
+UTILISATEURS (id, nom, prenom, email★, password, role, avatar,
+              bot_messages_used, bot_reset_date, created_at)
+  ★ UNIQUE(email)
 
-CONVERSATION (id_conversation, type_conv, titre_conv,
-              date_creation_conv, date_modif_conv)
+CONVERSATIONS (id, type, titre, created_at, updated_at)
 
-CONVERSATION_USER (id, #id_conversation, #id_utilisateur, rejoint_le)
-  PK composite implicite : UNIQUE(id_conversation, id_utilisateur)
-  → Table pivot de l'association N:N PARTICIPE_A
+CONVERSATION_USER (id, #conversation_id, #user_id, rejoint_le)
+  ← pivot table for the N:N association PARTICIPE_A
+  UNIQUE(conversation_id, user_id)
+  FK conversation_id → conversations(id)   ON DELETE CASCADE
+  FK user_id         → utilisateurs(id)    ON DELETE CASCADE
 
-MESSAGE (id_message, contenu, type_message, media_path, media_type,
-         date_envoi, #id_conversation, #id_utilisateur)
-  id_utilisateur nullable (NULL = message système)
+MESSAGES (id, contenu, type, media_path, media_type, envoye_le,
+          #conversation_id, #user_id)
+  FK conversation_id → conversations(id)   ON DELETE CASCADE
+  FK user_id         → utilisateurs(id)    ON DELETE SET NULL
+  user_id is nullable (NULL = system message)
 
-FRIEND_REQUEST (id_demande, #sender_id → UTILISATEUR,
-                #receiver_id → UTILISATEUR, statut_demande, date_demande)
+FRIEND_REQUESTS (id, #sender_id, #receiver_id, status, created_at)
   UNIQUE(sender_id, receiver_id)
+  FK sender_id   → utilisateurs(id)   ON DELETE CASCADE
+  FK receiver_id → utilisateurs(id)   ON DELETE CASCADE
 
-NOVA_HISTORY (id_nova, #id_utilisateur, nova_role, nova_content, nova_created_at)
+NOVA_HISTORY (id, #user_id, role, content, created_at)
+  FK user_id → utilisateurs(id)   ON DELETE CASCADE
+  INDEX(user_id, id)
 ```
 
-**Clés étrangères et comportements ON DELETE :**
+**How MCD → MLD translation works:**
 
-| Table | FK | Référence | ON DELETE |
-|---|---|---|---|
-| conversation_user | id_conversation | conversations(id) | CASCADE |
-| conversation_user | id_utilisateur | utilisateurs(id) | CASCADE |
-| messages | id_conversation | conversations(id) | CASCADE |
-| messages | id_utilisateur | utilisateurs(id) | SET NULL |
-| friend_requests | sender_id | utilisateurs(id) | CASCADE |
-| friend_requests | receiver_id | utilisateurs(id) | CASCADE |
-| nova_history | id_utilisateur | utilisateurs(id) | CASCADE |
+| MCD concept | MLD translation |
+|---|---|
+| Entity | Table |
+| Identifier (underlined) | PRIMARY KEY AUTO_INCREMENT |
+| Attribute | Column |
+| 1:N association | Foreign key on the N side |
+| N:N association | New pivot table with 2 FKs |
+| (0,1) cardinality | Column allows NULL |
+| (1,1) cardinality | Column is NOT NULL |
+| Uniqueness rule | UNIQUE KEY |
 
 ---
 
 ## 5. MPD — Modèle Physique des Données
 
-Le MPD est l'implémentation SQL exacte dans MySQL 8+ / MariaDB.
+The exact SQL. This is what `database.sql` contains.
 
 ```sql
 CREATE TABLE utilisateurs (
@@ -297,9 +266,9 @@ CREATE TABLE conversation_user (
     conversation_id INT UNSIGNED NOT NULL,
     user_id         INT UNSIGNED NOT NULL,
     rejoint_le      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_conv_user (conversation_id, user_id),
-    FOREIGN KEY (conversation_id) REFERENCES conversations(id)  ON DELETE CASCADE,
-    FOREIGN KEY (user_id)         REFERENCES utilisateurs(id)   ON DELETE CASCADE
+    UNIQUE KEY uq_pair (conversation_id, user_id),
+    FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id)         REFERENCES utilisateurs(id)  ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE messages (
@@ -311,9 +280,9 @@ CREATE TABLE messages (
     media_path      VARCHAR(500)  NULL,
     media_type      ENUM('image','video') NULL,
     envoye_le       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (conversation_id) REFERENCES conversations(id)  ON DELETE CASCADE,
-    FOREIGN KEY (user_id)         REFERENCES utilisateurs(id)   ON DELETE SET NULL,
-    INDEX idx_conv_time (conversation_id, envoye_le)
+    FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id)         REFERENCES utilisateurs(id)  ON DELETE SET NULL,
+    INDEX idx_poll (conversation_id, envoye_le)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE friend_requests (
@@ -322,9 +291,7 @@ CREATE TABLE friend_requests (
     receiver_id INT UNSIGNED NOT NULL,
     status      ENUM('pending','accepted') NOT NULL DEFAULT 'pending',
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                         ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_friend_pair (sender_id, receiver_id),
+    UNIQUE KEY uq_pair (sender_id, receiver_id),
     FOREIGN KEY (sender_id)   REFERENCES utilisateurs(id) ON DELETE CASCADE,
     FOREIGN KEY (receiver_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -336,542 +303,368 @@ CREATE TABLE nova_history (
     content    TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
-    INDEX idx_nova_user (user_id, created_at)
+    INDEX idx_history (user_id, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
-
-**Index de performance :**
-- `INDEX idx_conv_time (conversation_id, envoye_le)` → optimise le polling (`WHERE conversation_id=X AND envoye_le > Y`)
-- `INDEX idx_nova_user (user_id, created_at)` → charge l'historique NOVA efficacement
-
-**Passage des contraintes inter-associations au MPD :**
-Les contraintes symboliques du MCD (X, T, I, S) ne se traduisent pas directement en SQL — elles deviennent des règles d'intégrité applicatives (vérifications dans le code PHP) ou des triggers MySQL.
 
 ---
 
 ## 6. MCT — Modèle Conceptuel des Traitements
 
-Le MCT répond à « **Quoi faire ?** » sans préciser qui ni quand.
-Il est composé de : **Événements** (ovales) → **Synchronisation** → **Opération** (rectangle) → **Règle d'émission** → **Résultats** (ovales).
+**What** the system does. No detail about who does it or when.
+Structure: **Event** → **[Sync]** → **Operation** → **Emission rule** → **Results**
 
-### MCT 1 — S'authentifier
+### MCT 1 — Register
 
 ```
-  [Formulaire soumis]
+[Form submitted]
+       │
+       ▼
+┌──────────────────────────────────┐
+│  CREATE ACCOUNT                  │
+│  · validate fields               │
+│  · check email is not taken      │
+│  · new Utilisateur() → hash pw   │
+│  · $user->save($pdo)             │
+│  · loginUser()                   │
+└────────────────┬─────────────────┘
+      OK         │      Email taken
+   ┌─────────────┘   ┌──────────────┐
+   ▼                 ▼
+[Logged in]      [Error shown]
+→ chat.php       → register.php
+```
+
+### MCT 2 — Login
+
+```
+[Form submitted]
+       │
+       ▼
+┌──────────────────────────────────┐
+│  CHECK IDENTITY                  │
+│  · findByEmail()                 │
+│  · password_verify()             │
+│  · loginUser() → $_SESSION       │
+└────────────────┬─────────────────┘
+     Correct     │     Wrong
+  ┌──────────────┘  ┌──────────────┐
+  ▼                 ▼
+[Session created] [Error shown]
+→ chat.php        → login.php
+```
+
+### MCT 3 — Send a message
+
+```
+[Form POST to send_message.php]
+              │
+              ▼
+┌────────────────────────────────────────┐
+│  SAVE MESSAGE                          │
+│  · checkCsrf()                         │
+│  · Conversation::getForUserById() — C1 │   C1 = user is a member
+│  · hasProfanity() — C2                 │   C2 = no bad words
+│  · validate type (text/gif/media)      │
+│  · new Message() → $msg->save()        │
+│  · Conversation::touch()               │
+└──────────────────┬─────────────────────┘
+   C1 ✓ C2 ✓      │   not member   bad words
+   ┌───────────────┘   ┌──────────┐ ┌──────────┐
+   ▼                   ▼          │ ▼
+[Message saved]   [Redirect]    [Error flash]
+→ conversation.php → chat.php   → conversation.php
+```
+
+### MCT 4 — Poll for new messages (every 2 seconds)
+
+```
+[JavaScript timer fires]
          │
          ▼
- ┌───────────────────────┐
- │ VÉRIFIER IDENTITÉ     │
- │ · Chercher par email  │
- │ · password_verify()   │
- │ · Ouvrir la session   │
- └──────────┬────────────┘
-       OUI  │  NON
-      ┌─────┴─────┐
-      ▼           ▼
- [Accès accordé] [Erreur affichée]
- → chat.php      → login.php
+┌───────────────────────────────────────┐
+│  GET NEW MESSAGES                     │
+│  · check $_SESSION                    │
+│  · Conversation::getForUserById()     │
+│  · Message::getAfter($convId, $after) │
+│  · json_encode($result)               │
+└──────────────────┬────────────────────┘
+   New messages    │   Empty    │   Not logged in
+      ┌────────────┘   │        └──────────┐
+      ▼                ▼                   ▼
+[JSON array]       [JSON []]           [HTTP 401]
+→ JS builds bubbles
 ```
 
-### MCT 2 — S'inscrire
+### MCT 5 — Friend request
 
 ```
-  [Formulaire inscription soumis]
-              │
-              ▼
- ┌────────────────────────────────┐
- │ CRÉER COMPTE                   │
- │ · Valider champs               │
- │ · Vérifier email non existant  │
- │ · password_hash()              │
- │ · INSERT utilisateurs          │
- │ · Ouvrir la session            │
- └──────────────┬─────────────────┘
-      OK        │  Email pris
-    ┌───────────┴────────────┐
-    ▼                        ▼
- [Compte créé]          [Erreur email]
- → chat.php             → register.php
+[Action: send / accept / decline / remove]
+                 │
+                 ▼
+┌─────────────────────────────────────────────┐
+│  HANDLE FRIEND REQUEST                      │
+│                                             │
+│  SEND    → DemandeAmi::alreadyExists()?     │
+│            new DemandeAmi()->save()          │
+│  ACCEPT  → DemandeAmi::accept() (receiver)  │
+│  DECLINE → DemandeAmi::decline() (receiver) │
+│  REMOVE  → DemandeAmi::unfriend() (both)    │
+│  MESSAGE → Conversation::findPrivate() or   │
+│            create new private conversation   │
+└───────────────────────┬─────────────────────┘
+      flash() message   │
+                        ▼
+                 [Redirect → chat.php]
 ```
 
-### MCT 3 — Envoyer un message
+### MCT 6 — NOVA AI
 
 ```
-  [Formulaire message soumis]
-              │
-              ▼
- ┌────────────────────────────────────┐
- │ VALIDER ET ENREGISTRER MESSAGE     │
- │ · Vérifier appartenance conv.      │
- │ · Selon type :                     │
- │     texte  → valider longueur      │
- │     GIF    → valider URL           │
- │     média  → valider MIME + taille │
- │ · INSERT messages                  │
- │ · UPDATE conversations.updated_at  │
- └──────────────┬─────────────────────┘
-   Valide  │  Non-membre  │  Invalide
-      ┌────┴────┐    ┌────┴────┐
-      ▼         ▼    ▼         ▼
-  [Message  [Redirect] [Erreur
-   sauvegardé] chat.php  affichée]
-```
-
-### MCT 4 — Polling des messages (2 secondes)
-
-```
-  [Minuterie JS : toutes les 2 s]
-              │
-              ▼
- ┌────────────────────────────────┐
- │ RÉCUPÉRER NOUVEAUX MESSAGES    │
- │ · Vérifier session             │
- │ · Vérifier appartenance        │
- │ · SELECT msgs WHERE t > lastTs │
- │ · Formater en JSON             │
- └──────────────┬─────────────────┘
-   Nouveaux  │  Vide   │  Non auth
-      ┌──────┘    │    └──────┐
-      ▼           ▼           ▼
-   [JSON]      [JSON []]    [401]
-   → JS affiche bulles
-```
-
-### MCT 5 — Gérer les amis
-
-```
-  [Action utilisateur : send / accept / decline / remove]
-                     │
-                     ▼
- ┌──────────────────────────────────────┐
- │ TRAITER DEMANDE D'AMITIÉ             │
- │ ENVOYER  → vérifier unicité          │
- │            INSERT friend_requests    │
- │ ACCEPTER → UPDATE status=accepted    │
- │ REFUSER  → DELETE request            │
- │ RETIRER  → DELETE accepted           │
- └────────────────────────┬─────────────┘
-       Flash message       │
-              ┌────────────┘
-              ▼
-         [Redirect chat.php]
-```
-
-### MCT 6 — Consulter NOVA (IA)
-
-```
-  [Message NOVA envoyé (AJAX POST)]
-              │
-              ▼
- ┌────────────────────────────────────────┐
- │ GÉNÉRER RÉPONSE IA                     │
- │ · Vérifier session + limite quotidienne│
- │ · Réinitialiser compteur si nouveau    │
- │   jour (bot_reset_date)                │
- │ · Charger historique depuis nova_hist. │
- │ · Appeler OpenRouter (essai modèles)   │
- │ · INSERT nova_history (user + reply)   │
- │ · INCREMENT bot_messages_used          │
- │ · Retourner JSON {reply, remaining}    │
- └────────────────────┬───────────────────┘
-   Réponse OK │  Limite atteinte │  Erreur API
-       ┌──────┘       │          └──────┐
-       ▼              ▼                 ▼
-  [JSON reply]  [JSON error]      [JSON error]
-  JS affiche    limite             erreur réseau
-```
-
----
-
-## 7. MCTA — Modèle Conceptuel des Traitements Avancé (Merise 2)
-
-Le MCTA **ouvre la boîte noire** du MCT et relie explicitement les opérations aux entités du MCD.
-Notation : → Création · ↔ Mise à jour · ← Consultation · ✕ Suppression · C1 Condition · N Itération
-
-### MCTA — Authentification
-
-```
-  [Formulaire POST login.php]
-              │
-              ▼
- ┌────────────────────────────────────────┐
- │ VÉRIFIER IDENTITÉ                      │
- │                                        │
- │  UTILISATEUR ←── (N) consulter email   │
- │  $_SESSION   →── créer données session │
- │                                        │
- │  C1 : password_verify() == true        │
- └────────────────────────────────────────┘
-     C1 OUI            C1 NON
-       │                  │
-   Session créée    Erreur affichée
-```
-
-### MCTA — Envoi d'un message
-
-```
-  [POST send_message.php]
-              │
-              ▼
- ┌─────────────────────────────────────────────┐
- │ VALIDER ET ENREGISTRER MESSAGE               │
- │                                             │
- │  CONVERSATION ←── consulter (findForUser)   │  état avant: conversation existante
- │  MESSAGE      →── créer                     │  état après: message créé, conversation.updated_at modifiée
- │  CONVERSATION ↔── mettre à jour updated_at  │
- │                                             │
- │  C1 : user est membre de la conversation    │
- │  C2 : fichier valide (MIME + taille)        │
- └─────────────────────────────────────────────┘
-   C1∧C2 OUI       C1 NON          C2 NON
-      │               │               │
-  Message créé    Redirect       Erreur fichier
-```
-
-### MCTA — NOVA (cycle complet)
-
-```
-  [AJAX POST nova.php]
+[AJAX POST to nova.php]
          │
          ▼
- ┌─────────────────────────────────────────────────┐
- │ GÉNÉRER RÉPONSE IA                              │
- │                                                 │
- │  UTILISATEUR   ←── C1: vérifier bot_reset_date  │  état avant: bot_messages_used = N
- │  UTILISATEUR   ↔── reset si nouveau jour        │  état après: bot_messages_used = 0 (si reset)
- │  NOVA_HISTORY  ←── N: charger 10 derniers msgs  │
- │  [OpenRouter]  →← appel API externe             │
- │  NOVA_HISTORY  →── C2: créer user + assistant   │
- │  UTILISATEUR   ↔── incrémenter compteur         │  état après: bot_messages_used = N+1
- └─────────────────────────────────────────────────┘
-   C2 OUI         C2 NON (limite)
-     │                 │
- JSON reply       JSON error
+┌───────────────────────────────────────────────┐
+│  GENERATE AI REPLY                            │
+│  · checkCsrf()                                │
+│  · Utilisateur::checkBotLimit() — daily reset │
+│  · check daily count < 10 — C1               │
+│  · hasProfanity() — C2                        │
+│  · NovaHistory::getHistory() — context        │
+│  · askNova() — cURL to OpenRouter (4 models)  │
+│  · NovaHistory::add() × 2                     │
+│  · Utilisateur::addBotCount()                 │
+└──────────────────────┬────────────────────────┘
+   Got reply           │  Limit hit  │  API error
+      ┌────────────────┘  │          └──────────┐
+      ▼                   ▼                     ▼
+[JSON {reply}]       [JSON {error}]      [JSON {error}]
+→ JS shows bubble
 ```
 
 ---
 
-## 8. MOT — Modèle Organisationnel des Traitements
+## 7. MOT — Modèle Organisationnel des Traitements
 
-Le MOT précise **qui** fait chaque opération, **où** et **quand**.
-Colonnes = acteurs/postes de travail · Lignes = périodes · PF = Procédure Fonctionnelle · TM/TI/TA = Manuel/Interactif/Automatique
+**Who** does each task, **when**, and on **what system**.
+PF = Functional Procedure. TI = Interactive (real-time). TA = Automatic.
 
-### MOT — Connexion et envoi de message
+### Login + Navigation
 
-| Période | Visiteur (Navigateur) | Serveur PHP | Base de données MySQL |
+| When | User (Browser) | Server (PHP) | Database (MySQL) |
 |---|---|---|---|
-| Accès initial | Saisit URL → GET / | PF1-TI : Vérifie session, redirige | — |
-| Authentification | Saisit email + mdp → POST login.php | PF2-TI : password_verify, crée session | SELECT utilisateurs WHERE email=? |
-| Navigation | Visite chat.php | PF3-TI : Charge conversations + users + friends | SELECT conversations, utilisateurs, friend_requests |
-| Envoi message | Remplit formulaire → POST send_message.php | PF4-TI : Valide, crée Message, touche conv. | INSERT messages, UPDATE conversations |
-| Polling (2 s) | JS fetch automatique | PF5-TA : Retourne JSON nouveaux messages | SELECT messages WHERE envoye_le > lastTs |
+| Accesses site | Enters URL | Checks session → redirects | — |
+| Login | Submits form | PF1-TI: findByEmail + password_verify | SELECT utilisateurs |
+| Logged in | Sees chat page | PF2-TI: loads conversations + users | SELECT conversations, utilisateurs |
 
-### MOT — NOVA
+### Send + Receive messages
 
-| Période | Utilisateur (Navigateur) | Serveur PHP | OpenRouter (API externe) |
+| When | User (Browser) | Server (PHP) | Database (MySQL) |
 |---|---|---|---|
-| Chargement | Visite nova.php | PF1-TI : Recharge historique DB | SELECT nova_history |
-| Envoi message | AJAX POST | PF2-TI : Reset quotidien, charge contexte | UPDATE utilisateurs (reset si besoin) |
-| Appel IA | Attend réponse | PF3-TA : cURL vers OpenRouter | POST /chat/completions |
-| Réception | JS affiche bulle | PF4-TI : Sauvegarde échange, incrémente | INSERT nova_history × 2, UPDATE bot_messages_used |
+| Sends message | Submits form | PF3-TI: validates, saves message | INSERT messages |
+| Every 2 seconds | JS timer | PF4-TA: returns new messages as JSON | SELECT messages WHERE after=? |
+| Receives message | JS builds bubble | — | — |
 
-### MOT — Gestion des amis
+### NOVA AI
 
-| Période | Utilisateur A | Utilisateur B | Serveur PHP |
+| When | User (Browser) | Server (PHP) | OpenRouter (External) |
 |---|---|---|---|
-| Envoi demande | Clique "Add friend" → POST | — | PF1-TI : Vérifie unicité, INSERT friend_request |
-| Réception | — | Voit badge sur chat.php | PF2-TI : Affiche demandes en attente |
-| Acceptation | — | Clique "Accepter" → POST | PF3-TI : UPDATE status='accepted' |
-| Messagerie | Clique "Message" → POST | — | PF4-TI : findPrivate() ou crée conv, redirect |
+| Sends message | AJAX POST | PF5-TI: check limit, load history | — |
+| API call | Waits | PF6-TA: cURL request | POST /chat/completions |
+| Gets reply | JS shows bubble | Save to nova_history, increment counter | INSERT nova_history |
 
 ---
 
-## 9. CVO — Cycle de Vie des Objets (Merise 2)
+## 8. CVO — Cycle de Vie des Objets (Merise 2)
 
-Le CVO décrit les états successifs d'une entité et les opérations qui les font changer.
-Notation : `[ENTITÉ | état]` · Transitions = ovale d'opération
+Shows how an entity changes state over time.
 
-### CVO — UTILISATEUR
-
-```
-              [Création]
-                  │
-                  ▼
-     ┌────────────────────────┐
-     │ UTILISATEUR | inscrit  │  ← état initial (register.php)
-     └─────────────┬──────────┘
-                   │ Connexion réussie
-                   ▼
-     ┌────────────────────────┐
-     │ UTILISATEUR | connecté │  ← session active
-     └───┬──────────────┬─────┘
-         │              │
-         │ Déconnexion  │ Promotion admin
-         │              ▼
-         │  ┌──────────────────────────┐
-         │  │ UTILISATEUR | admin      │
-         │  └──────────────────────────┘
-         │              │ Rétrogradation
-         ▼              ▼
-     ┌────────────────────────┐
-     │ UTILISATEUR | déconnecté│ ← session détruite (logout.php)
-     └───────────────┬────────┘
-                     │ Suppression compte
-                     ▼
-              [État final — supprimé]
-```
-
-### CVO — MESSAGE
+### UTILISATEUR
 
 ```
-         [Formulaire envoyé]
-                │
-                ▼
-  ┌─────────────────────────┐
-  │ MESSAGE | en cours      │  ← validation en cours (send_message.php)
-  └────────────┬────────────┘
-        C1 OUI │  C1 NON (invalide / non-membre)
-               │               │
-               ▼               ▼
-  ┌────────────────────┐  [Annulé — non créé]
-  │ MESSAGE | sauvegardé│  ← INSERT réussi
-  └────────────────────┘
-  (état final — permanent)
+      [●] initial state
+       │
+       ▼ register()
+  ┌────────────┐
+  │  inscrit   │
+  └─────┬──────┘
+        │ loginUser()
+        ▼
+  ┌────────────┐
+  │  connecté  │◄────────────── re-login
+  └──┬────┬───┘
+     │    │
+     │    └──── promoted by admin ──► ┌──────────┐
+     │                                │  admin   │
+     │ logout()                       └────┬─────┘
+     ▼                                     │ demoted
+  ┌──────────────┐ ◄───────────────────────┘
+  │ déconnecté   │
+  └──────┬───────┘
+         │ deleteById()
+         ▼
+        [◎] final state (deleted)
 ```
 
-### CVO — FRIEND_REQUEST
+### MESSAGE
 
 ```
-         [Bouton "Add friend"]
-                │
-                ▼
-  ┌─────────────────────────────┐
-  │ FRIEND_REQUEST | pending    │  ← INSERT avec status='pending'
-  └────┬──────────────────┬─────┘
-       │ Acceptée         │ Refusée
-       ▼                  ▼
-  ┌────────────────┐  [Supprimée — DELETE]
-  │ FRIEND_REQUEST │
-  │ | accepted     │
-  └────────┬───────┘
-           │ Retrait ami
+   [●] form submitted
+        │
+        ▼ validate (C1=member, C2=no profanity)
+   ┌──────────────┐        ┌────────────┐
+   │  validating  │──KO───►│  blocked   │──► [◎]
+   └──────┬───────┘        └────────────┘
+          │ OK
+          ▼ save()
+   ┌──────────────┐
+   │   saved      │──► [◎] permanent (never deleted individually)
+   └──────────────┘
+```
+
+### FRIEND_REQUEST
+
+```
+      [●] send()
+       │
+       ▼
+  ┌──────────┐
+  │ pending  │
+  └───┬──┬───┘
+      │  │
+      │  └── decline() ──► [◎] deleted
+      │
+      │ accept()
+      ▼
+  ┌──────────┐
+  │ accepted │
+  └────┬─────┘
+       │ unfriend()
+       ▼
+      [◎] deleted
+```
+
+### NOVA_HISTORY
+
+```
+      [●] user sends message
+       │ add(role='user')
+       ▼
+  ┌─────────────────┐
+  │  user message   │
+  └────────┬────────┘
+           │ AI replies
+           │ add(role='assistant')
            ▼
-     [Supprimée — DELETE]
-```
-
-### CVO — NOVA_HISTORY
-
-```
-         [Message envoyé à NOVA]
-                │
-                ▼
-  ┌──────────────────────────────────┐
-  │ NOVA_HISTORY | message utilisateur│  ← INSERT role='user'
-  └──────────────────────────────────┘
-                │
-                ▼ (réponse reçue)
-  ┌──────────────────────────────────┐
-  │ NOVA_HISTORY | réponse IA        │  ← INSERT role='assistant'
-  └──────────────────────────────────┘
-                │
-                │ Clear history / suppression compte
-                ▼
-         [Supprimée — DELETE]
+  ┌─────────────────┐
+  │ assistant reply │
+  └────────┬────────┘
+           │ ... repeats for each exchange ...
+           │
+           │ clear() or account deleted
+           ▼
+          [◎] deleted
 ```
 
 ---
 
-## 10. Passage MCD → MLD : règles de traduction
+## 9. UML Class Diagram (PHP Classes)
 
-| Élément MCD | Traduction MLD |
-|---|---|
-| Entité | Table |
-| Identifiant (souligné) | PRIMARY KEY AUTO_INCREMENT |
-| Attribut | Colonne |
-| Association 1:N | Clé étrangère dans la table du côté N |
-| Association N:N | Table pivot avec deux FK (ex: conversation_user) |
-| Association réflexive | Auto-référence FK (ex: friend_requests) |
-| Cardinalité (0,1) | NULL autorisé sur la colonne |
-| Cardinalité (1,1) | NOT NULL sur la colonne |
-| Règle unicité | UNIQUE KEY |
-| Intégrité référentielle | FOREIGN KEY ... ON DELETE CASCADE / SET NULL |
-| Contrainte inter-associations | Vérification applicative (PHP) ou TRIGGER |
-| CIF (intra-association) | Réduit la clé primaire de la table pivot |
+The 5 PHP classes in `classes.php`. Written in the same style as `client.php` from class.
+
+```
+┌──────────────────────────────────────────────────┐
+│                   Utilisateur                    │
+├──────────────────────────────────────────────────┤
+│ + id, nom, prenom, email, password, role         │
+│ + bot_messages_used, bot_reset_date              │
+│ $ botLimit = 10          ← static                │
+├──────────────────────────────────────────────────┤
+│ + __construct(prenom, nom, email, password)      │  ← hashes password
+│ + save(pdo) : int                                │
+│ $ findByEmail(pdo, email) : array|false          │  ← like selectClientById()
+│ $ findById(pdo, id) : array|false                │
+│ $ getAllExcept(pdo, id) : array                   │
+│ $ getAll(pdo) : array                            │
+│ $ changePassword / changeRole / delete           │
+│ $ checkBotLimit(pdo, id) : int                   │  ← resets daily
+│ $ addBotCount(pdo, id) : int                     │
+│ $ initials(prenom, nom) : string                 │
+└──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│                  Conversation                    │
+├──────────────────────────────────────────────────┤
+│ + id, type, titre                                │
+├──────────────────────────────────────────────────┤
+│ + __construct(type, titre)                       │
+│ + save(pdo) : int                                │
+│ $ addMembers(pdo, convId, userIds[])             │
+│ $ getForUser(pdo, userId) : array                │
+│ $ getForUserById(pdo, convId, userId)            │  ← security check
+│ $ getMembers(pdo, convId) : array                │
+│ $ findPrivate(pdo, uid1, uid2) : array|false     │
+│ $ touch(pdo, convId)                             │
+└──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│                    Message                       │
+├──────────────────────────────────────────────────┤
+│ + id, conversation_id, user_id, contenu          │
+│ + type, media_path, media_type                   │
+├──────────────────────────────────────────────────┤
+│ + __construct(convId, userId, contenu, type, …)  │
+│ + save(pdo) : int                                │
+│ $ getAll(pdo, convId) : array                    │
+│ $ getAfter(pdo, convId, after) : array           │  ← used for polling
+│ $ countAll(pdo) : int                            │
+│ $ mediaUrl(path) : string|null                   │
+└──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│                  DemandeAmi                      │
+├──────────────────────────────────────────────────┤
+│ + id, sender_id, receiver_id, status             │
+├──────────────────────────────────────────────────┤
+│ + __construct(senderId, receiverId)              │
+│ + save(pdo) : int                                │
+│ $ alreadyExists(pdo, uid1, uid2)                 │  ← checks both directions
+│ $ findById(pdo, id)                              │
+│ $ accept(pdo, reqId, receiverId) : bool          │  ← receiver only
+│ $ decline(pdo, reqId, receiverId)                │
+│ $ unfriend(pdo, uid1, uid2)                      │
+│ $ getPending / getSentIds / getFriendIds          │
+└──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│                 NovaHistory                      │
+├──────────────────────────────────────────────────┤
+│ (no instance properties — utility class)         │
+├──────────────────────────────────────────────────┤
+│ $ add(pdo, userId, role, content)                │
+│ $ getHistory(pdo, userId, limit) : array         │
+│ $ clear(pdo, userId)                             │
+└──────────────────────────────────────────────────┘
+```
+
+**Relationships between classes:**
+- `Utilisateur` 1 — N `Conversation` (through pivot `conversation_user`)
+- `Conversation` 1 — N `Message`
+- `Utilisateur` 1 — N `Message` (via user_id, nullable)
+- `Utilisateur` 1 — N `DemandeAmi` (as sender AND as receiver)
+- `Utilisateur` 1 — N `NovaHistory`
 
 ---
 
-## 11. Conception OOP — Diagramme UML de classes
-
-RELAY utilise PHP OOP. Les classes suivent le style du cours (Downloads/php oop/client.php) :
-propriétés publiques, constructeur `__construct`, méthodes statiques pour la BD.
-
-**Notation UML :**  `+` public · `-` private · `$` statique · `<<create>>` constructeur
+## 10. How the diagrams relate
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                        Utilisateur                          │
-├─────────────────────────────────────────────────────────────┤
-│ + id : int                                                  │
-│ + nom : string                                              │
-│ + prenom : string                                           │
-│ + email : string                                            │
-│ + password : string  ← bcrypt hash                         │
-│ + role : string  ('user' | 'admin')                         │
-│ + avatar : string | null                                    │
-│ + bot_messages_used : int                                   │
-│ + bot_reset_date : string | null                            │
-│ $ botLimit : int = 10                                       │
-├─────────────────────────────────────────────────────────────┤
-│ + <<create>> __construct(prenom, nom, email, password)      │
-│ + insertUtilisateur(pdo) : int                              │
-│ $ findByEmail(pdo, email) : array | false                   │
-│ $ findById(pdo, id) : array | false                         │
-│ $ selectAll(pdo) : array                                    │
-│ $ selectAllExcept(pdo, excludeId) : array                   │
-│ $ updatePassword(pdo, id, newPassword) : void               │
-│ $ updateRole(pdo, id, newRole) : void                       │
-│ $ deleteById(pdo, id) : void                                │
-│ $ getDailyBotCount(pdo, id) : int   ← resets daily         │
-│ $ useBotMessage(pdo, id) : int      ← reset + increment    │
-│ $ getInitials(prenom, nom) : string                         │
-│ $ getFullName(prenom, nom) : string                         │
-└─────────────────────────────────────────────────────────────┘
-              ▲ 1 uses N
-              │
-┌─────────────────────────────────────────────────────────────┐
-│                       Conversation                          │
-├─────────────────────────────────────────────────────────────┤
-│ + id : int                                                  │
-│ + type : string  ('private' | 'group')                      │
-│ + titre : string | null                                     │
-│ + created_at : string                                       │
-│ + updated_at : string                                       │
-├─────────────────────────────────────────────────────────────┤
-│ + <<create>> __construct(type, titre)                       │
-│ + insertConversation(pdo) : int                             │
-│ $ addMembers(pdo, convId, userIds[]) : void                 │
-│ $ selectForUser(pdo, userId) : array                        │
-│ $ findForUser(pdo, convId, userId) : array | false          │
-│ $ getMembers(pdo, convId) : array                           │
-│ $ findPrivate(pdo, userId1, userId2) : array | false        │
-│ $ touch(pdo, convId) : void                                 │
-└─────────────────────────────────────────────────────────────┘
-              ▲ 1 contains N
-              │
-┌─────────────────────────────────────────────────────────────┐
-│                         Message                             │
-├─────────────────────────────────────────────────────────────┤
-│ + id : int                                                  │
-│ + conversation_id : int                                     │
-│ + user_id : int | null                                      │
-│ + contenu : string                                          │
-│ + type : string  ('text' | 'gif' | 'media')                 │
-│ + media_path : string | null                                │
-│ + media_type : string | null  ('image' | 'video')           │
-│ + envoye_le : string                                        │
-├─────────────────────────────────────────────────────────────┤
-│ + <<create>> __construct(convId, userId, contenu, type, …)  │
-│ + insertMessage(pdo) : int                                  │
-│ $ selectForConversation(pdo, convId) : array                │
-│ $ selectAfter(pdo, convId, after) : array                   │
-│ $ countAll(pdo) : int                                       │
-│ $ getMediaUrl(mediaPath) : string | null                    │
-└─────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────┐
-│                      FriendRequest                          │
-├─────────────────────────────────────────────────────────────┤
-│ + id : int                                                  │
-│ + sender_id : int                                           │
-│ + receiver_id : int                                         │
-│ + status : string  ('pending' | 'accepted')                 │
-├─────────────────────────────────────────────────────────────┤
-│ + <<create>> __construct(senderId, receiverId)              │
-│ + insertRequest(pdo) : int                                  │
-│ $ exists(pdo, userId1, userId2) : array | false             │
-│ $ selectById(pdo, requestId) : array | false                │
-│ $ accept(pdo, requestId, receiverId) : bool                 │
-│ $ deleteById(pdo, requestId, receiverId) : void             │
-│ $ removeFriendship(pdo, userId1, userId2) : void            │
-│ $ getPendingReceived(pdo, userId) : array                   │
-│ $ getSentPendingIds(pdo, userId) : array                    │
-│ $ getFriendIds(pdo, userId) : array                         │
-└─────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────┐
-│                       NovaHistory                           │
-├─────────────────────────────────────────────────────────────┤
-│ (no instance properties — utility class)                    │
-├─────────────────────────────────────────────────────────────┤
-│ $ append(pdo, userId, role, content) : void                 │
-│ $ load(pdo, userId, limit) : array                          │
-│ $ clear(pdo, userId) : void                                 │
-└─────────────────────────────────────────────────────────────┘
+MCD  →  "Users belong to conversations through PARTICIPE_A (N:N)"
+MLD  →  "conversation_user table with FK to both utilisateurs and conversations"
+MPD  →  "CREATE TABLE conversation_user (conversation_id INT ... FOREIGN KEY ...)"
+MCT  →  "SAVE MESSAGE: check member (findForUser), INSERT messages, UPDATE conversations"
+CVO  →  "MESSAGE: validating → saved (or blocked if no profanity check passes)"
+UML  →  "Message::save($pdo) calls INSERT INTO messages ..."
 ```
 
-**Relations entre classes :**
-
-```
-Utilisateur  1 ─── N  Conversation   (via conversation_user pivot)
-Conversation 1 ─── N  Message
-Utilisateur  1 ─── N  Message        (user_id nullable → 0..N)
-Utilisateur  1 ─── N  FriendRequest  (as sender)
-Utilisateur  1 ─── N  FriendRequest  (as receiver)
-Utilisateur  1 ─── N  NovaHistory
-```
-
----
-
-## 12. Diagramme de séquence — Connexion
-
-```
-Navigateur          PHP (login.php)              MySQL
-    │                      │                       │
-    │── GET /login.php ────►│                       │
-    │◄── HTML formulaire ───│                       │
-    │                      │                       │
-    │── POST (email, mdp) ─►│                       │
-    │                      │── SELECT email=? ────►│
-    │                      │◄── row (ou false) ────│
-    │                      │                       │
-    │                      │  password_verify()     │
-    │                      │                       │
-    │◄── 302 → chat.php ───│  [si OK]              │
-    │◄── 200 + erreur ──────│  [si KO]              │
-```
-
----
-
-## 13. Diagramme de séquence — Envoi + polling d'un message
-
-```
-Alice (Browser)     send_message.php      MySQL       Bob (Browser)
-      │                    │                │               │
-      │── POST message ───►│                │               │
-      │                    │── INSERT msg ─►│               │
-      │                    │◄─── OK ─────── │               │
-      │◄── 302 → conv ─────│                │               │
-      │                    │                │               │
-      │   [2 secondes — polling automatique de Bob]         │
-      │                    │                │               │
-      │                    │                │◄── GET poll ──│
-      │                    │                │  ?after=ts    │
-      │                    │── SELECT msgs ─►│               │
-      │                    │◄── new rows ───│               │
-      │                    │── JSON [{…}] ─────────────────►│
-      │                    │                │  buildBubble()│
-      │                    │                │  scroll down  │
-```
-
----
-
-## 14. Comparaison MERISE ↔ UML pour RELAY
-
-| Aspect | MERISE 2 (ce document) | UML (classes PHP) |
-|---|---|---|
-| Modélise | Structure des données, traitements métier | Classes PHP, méthodes, relations de code |
-| Entité UTILISATEUR | Entité avec attributs métier | Classe `Utilisateur` avec propriétés + méthodes |
-| Association N:N | Table pivot `conversation_user` | Méthode statique `Conversation::addMembers()` |
-| Règle métier | RG10 : non-membre ne peut pas lire | `findForUser()` retourne false → redirect |
-| Traitements | MCT/MCTA : opérations + événements | Méthodes `insertMessage()`, `selectAfter()` |
-| États | CVO : pending → accepted → supprimé | Champ `status` dans `FriendRequest` |
+> **SVG diagrams** are in `docs/diagrams/` — open `docs/diagrams/index.html` to view them all.

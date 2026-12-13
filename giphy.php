@@ -1,21 +1,21 @@
 <?php
+// GIPHY proxy - called by JavaScript to search for GIFs
+// The API key stays on the server, never sent to the browser
 
-// Server-side GIPHY proxy. Keeps the API key out of the browser.
-require_once 'config.php';
-require_once 'functions.php';
-
+include 'db.php';
+include 'classes.php';
+include 'functions.php';
 startSession();
 
 header('Content-Type: application/json; charset=utf-8');
 
-// Vérifier que l'utilisateur est connecté
+// Must be logged in
 if (!currentUser()) {
-    http_response_code(401);
     echo json_encode([]);
     exit;
 }
 
-// Vérifier que la clé GIPHY est configurée
+// GIPHY key must be configured
 if (!defined('GIPHY_KEY') || GIPHY_KEY === '') {
     echo json_encode([]);
     exit;
@@ -27,43 +27,37 @@ if (!$query) {
     exit;
 }
 
-// Appel à l'API GIPHY avec cURL
-// (cURL est aussi utilisé pour NOVA : sur Windows, file_get_contents en HTTPS
-//  échoue souvent à cause de la vérification des certificats CA.)
+// Call GIPHY API using cURL
 $url = 'https://api.giphy.com/v1/gifs/search?' . http_build_query([
     'api_key' => GIPHY_KEY,
     'q'       => $query,
     'limit'   => 12,
-    'rating'  => 'g',   // Contenu adapté à tous
+    'rating'  => 'g'
 ]);
 
 $ch = curl_init($url);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT        => 10,
-]);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_TIMEOUT, 10);
 $response = curl_exec($ch);
-$httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 
-if ($response === false || $httpCode !== 200) {
+if (!$response) {
     echo json_encode([]);
     exit;
 }
 
 $data = json_decode($response, true);
-
-if (!isset($data['data']) || !is_array($data['data'])) {
+if (!isset($data['data'])) {
     echo json_encode([]);
     exit;
 }
 
-// Extraire seulement les URLs dont on a besoin
+// Return only the URLs we need
 $gifs = [];
 foreach ($data['data'] as $gif) {
     $gifs[] = [
         'url'     => $gif['images']['fixed_height']['url']       ?? '',
-        'preview' => $gif['images']['fixed_height_small']['url'] ?? $gif['images']['fixed_height']['url'] ?? '',
+        'preview' => $gif['images']['fixed_height_small']['url'] ?? $gif['images']['fixed_height']['url'] ?? ''
     ];
 }
 

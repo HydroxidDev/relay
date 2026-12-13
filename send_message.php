@@ -1,78 +1,60 @@
 <?php
+// Handles sending a message (text, GIF, or file upload)
+// No HTML output - just processes the form and redirects
 
-// Handle message form POST (text, GIF, or file upload).
-require_once 'config.php';
-require_once 'db.php';
-require_once 'classes.php';
-require_once 'functions.php';
-
+include 'db.php';
+include 'classes.php';
+include 'functions.php';
 startSession();
 requireLogin();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('chat.php');
-}
-
-verifyCsrf();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect('chat.php');
+checkCsrf();
 
 $user   = currentUser();
 $convId = (int)post('conversation_id');
+if (!$convId) redirect('chat.php');
 
-if (!$convId) {
-    redirect('chat.php');
-}
+// Security check: user must be a member of this conversation
+$conv = Conversation::getForUserById($conn, $convId, $user['id']);
+if (!$conv) redirect('chat.php');
 
-// verify membership
-$conv = Conversation::findForUser($pdo, $convId, $user['id']);
-if (!$conv) {
-    redirect('chat.php');
-}
-
-
+// Case 1: file upload (image or video)
 if (!empty($_FILES['media_file']['name'])) {
-
-    $result = handleUpload('media_file');
-
+    $result = saveUpload('media_file');
     if (isset($result['error'])) {
         flash('error', $result['error']);
         redirect('conversation.php?id=' . $convId);
     }
-
-    $caption = post('contenu'); // Légende optionnelle
+    $caption = post('contenu');
     $msg = new Message($convId, $user['id'], $caption, 'media', $result['path'], $result['type']);
-    $msg->insertMessage($pdo);
+    $msg->save($conn);
 
-
+// Case 2: GIF from GIPHY
 } elseif (!empty($_POST['gif_url'])) {
-
     $gifUrl = post('gif_url');
-
-    // validate
     if (!filter_var($gifUrl, FILTER_VALIDATE_URL) || strlen($gifUrl) > 500) {
-        flash('error', 'URL de GIF invalide.');
+        flash('error', 'Invalid GIF URL.');
         redirect('conversation.php?id=' . $convId);
     }
-
     $msg = new Message($convId, $user['id'], $gifUrl, 'gif');
-    $msg->insertMessage($pdo);
+    $msg->save($conn);
 
-// Case 3: plain text
+// Case 3: plain text message
 } else {
-    $contenu = post('contenu');
-    if (!$contenu || strlen($contenu) > 5000) {
-        flash('error', 'Message empty or too long (max 5000 chars).');
+    $text = post('contenu');
+    if (!$text || strlen($text) > 5000) {
+        flash('error', 'Message is empty or too long.');
         redirect('conversation.php?id=' . $convId);
     }
-    // Block profanity
-    if (containsProfanity($contenu)) {
-        flash('error', 'Your message contains inappropriate language and was not sent.');
+    if (hasProfanity($text)) {
+        flash('error', 'Your message contains inappropriate language.');
         redirect('conversation.php?id=' . $convId);
     }
-    $msg = new Message($convId, $user['id'], $contenu, 'text');
-    $msg->insertMessage($pdo);
+    $msg = new Message($convId, $user['id'], $text, 'text');
+    $msg->save($conn);
 }
 
-// update
-Conversation::touch($pdo, $convId);
-
+// Move conversation to top of list
+Conversation::touch($conn, $convId);
 redirect('conversation.php?id=' . $convId);

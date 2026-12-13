@@ -1,6 +1,7 @@
-/* RELAY — Custom styles. Bootstrap handles layout. */
+/* RELAY - style.css
+   Bootstrap handles the layout. This file adds only what Bootstrap doesn't have. */
 
-/* Scrollable message area */
+/* ---- Scrollable message area ---- */
 #messages-container {
     height: calc(100vh - 160px);
     overflow-y: auto;
@@ -11,7 +12,7 @@
     background-color: var(--bs-body-bg);
 }
 
-/* Message row — flex container for avatar + bubble */
+/* ---- Message row (flex container) ---- */
 .msg-row {
     display: flex;
     align-items: flex-end;
@@ -19,8 +20,8 @@
     max-width: 100%;
 }
 
-/* Bubble wrapper — min-width:0 is critical: without it flex children
-   won't shrink below their content size, causing horizontal overflow */
+/* ---- Bubble wrapper ----
+   min-width:0 is important - without it, flex children won't shrink properly */
 .msg-wrap {
     min-width: 0;
     max-width: 70%;
@@ -28,7 +29,7 @@
     flex-direction: column;
 }
 
-/* Text bubbles */
+/* ---- Message bubbles ---- */
 .bubble-mine,
 .bubble-theirs {
     display: inline-block;
@@ -40,32 +41,38 @@
     word-break: break-word;
     max-width: 100%;
 }
+
+/* My messages - blue/purple on the right */
 .bubble-mine {
     background-color: #4f46e5;
     color: #fff;
     border-radius: 1rem 1rem 0.2rem 1rem;
     align-self: flex-end;
 }
+
+/* Other people's messages - gray on the left */
 .bubble-theirs {
     background-color: #f1f5f9;
     color: #1e293b;
     border-radius: 1rem 1rem 1rem 0.2rem;
     align-self: flex-start;
 }
+
+/* Dark mode: use a dark blue color for other people's bubbles */
 [data-bs-theme="dark"] .bubble-theirs {
     background-color: #1e293b;
     color: #e2e8f0;
 }
 
-/* Timestamp */
+/* ---- Timestamp ---- */
 .msg-time {
     font-size: 0.72rem;
     color: var(--bs-secondary-color);
-    margin-top: 0.25rem;
+    margin-top: 0.2rem;
     padding: 0 0.2rem;
 }
 
-/* GIF bubbles — constrained width, natural height */
+/* ---- GIF bubbles ---- */
 .bubble-gif {
     max-width: 280px;
     width: 100%;
@@ -77,7 +84,7 @@
     display: block;
 }
 
-/* Media bubbles (image / video) */
+/* ---- Image/video bubbles ---- */
 .msg-media {
     max-width: 280px;
     width: 100%;
@@ -100,7 +107,8 @@
     background: #000;
 }
 
-/* Avatar circle — 5 color variants matching id % 5 */
+/* ---- Avatar circles ----
+   5 colors that cycle based on user id % 5 */
 .avatar-circle {
     width: 36px;
     height: 36px;
@@ -119,7 +127,7 @@
 .avatar-3 { background-color: #0284c7; }
 .avatar-4 { background-color: #0f766e; }
 
-/* Conversation list row */
+/* ---- Conversation list rows ---- */
 .conv-item {
     display: flex;
     align-items: center;
@@ -140,14 +148,14 @@
     text-overflow: ellipsis;
 }
 
-/* Chat input bar */
+/* ---- Chat input bar ---- */
 #chat-input-bar {
     padding: 0.75rem 1rem;
     border-top: 1px solid var(--bs-border-color);
     background-color: var(--bs-body-bg);
 }
 
-/* GIF search grid */
+/* ---- GIF search grid ---- */
 .gif-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -161,29 +169,32 @@
     object-fit: cover;
     border-radius: 0.4rem;
     cursor: pointer;
-    transition: opacity 0.12s, transform 0.12s;
+    transition: opacity 0.12s;
 }
-.gif-grid img:hover { opacity: 0.75; transform: scale(1.04); }
+.gif-grid img:hover { opacity: 0.75; }
 
-/* NOVA typing indicator */
+/* ---- NOVA typing animation ---- */
 .typing-dot {
-    width: 7px; height: 7px;
+    width: 7px;
+    height: 7px;
     background: #94a3b8;
     border-radius: 50%;
     display: inline-block;
-    animation: typingBounce 1.2s infinite ease-in-out;
+    animation: bounce 1.2s infinite ease-in-out;
 }
 .typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-@keyframes typingBounce {
+
+@keyframes bounce {
     0%, 80%, 100% { transform: translateY(0); }
     40%           { transform: translateY(-6px); }
 }
 
-/* Mobile adjustments */
+/* ---- Mobile adjustments ---- */
 @media (max-width: 576px) {
     #messages-container { height: calc(100vh - 180px); }
-    .msg-wrap { max-width: 88%; }
-    .bubble-gif, .msg-media { max-width: 240px; }
-    .gif-grid { grid-template-columns: repeat(2, 1fr); }
+    .msg-wrap           { max-width: 85%; }
+    .bubble-gif,
+    .msg-media          { max-width: 240px; }
+    .gif-grid           { grid-template-columns: repeat(2, 1fr); }
 }

@@ -1,45 +1,36 @@
 <?php
+// Serve uploaded files securely
+// User must be logged in - stops random people downloading files
 
-// Serve uploaded files securely (auth required, traversal blocked).
-require_once 'config.php';
-require_once 'functions.php';
-
+include 'functions.php';
 startSession();
 requireLogin();
 
-$filename = basename($_GET['file'] ?? ''); // basename() retire tout chemin parent (sécurité)
-
+// Get the filename from the URL, basename() strips any path tricks like ../
+$filename = basename($_GET['file'] ?? '');
 if (!$filename) {
     http_response_code(400);
-    exit('Fichier non spécifié.');
+    exit('No file specified.');
 }
 
 $filepath = __DIR__ . '/uploads/' . $filename;
 
-// Vérifier que le fichier existe dans le dossier uploads/
-if (!file_exists($filepath) || !is_file($filepath)) {
+if (!file_exists($filepath)) {
     http_response_code(404);
-    exit('Fichier introuvable.');
+    exit('File not found.');
 }
 
-// Détecter le type MIME du fichier réel
-$finfo    = new finfo(FILEINFO_MIME_TYPE);
-$mimeType = $finfo->file($filepath);
-
-// N'autoriser que les types de médias attendus
+// Check the real MIME type
+$mime = (new finfo(FILEINFO_MIME_TYPE))->file($filepath);
 $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp',
             'video/mp4', 'video/quicktime', 'video/webm'];
 
-if (!in_array($mimeType, $allowed)) {
+if (!in_array($mime, $allowed)) {
     http_response_code(403);
-    exit('Type de fichier non autorisé.');
+    exit('File type not allowed.');
 }
 
-// Envoyer le fichier
-header('Content-Type: ' . $mimeType);
+header('Content-Type: ' . $mime);
 header('Content-Length: ' . filesize($filepath));
-header('Content-Disposition: inline; filename="' . $filename . '"');
 header('Cache-Control: private, max-age=86400');
-
 readfile($filepath);
-exit;

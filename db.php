@@ -1,18 +1,15 @@
 <?php
-// Database connection. Provides $pdo to every file that includes this.
-require_once __DIR__ . '/config.php';
+// db.php - connects to the database
+// Same idea as connection.php from class
 
-try {
-    $dsn = 'mysql:host=' . DB_HOST
-         . ';port=' . DB_PORT
-         . ';dbname=' . DB_NAME
-         . ';charset=' . DB_CHARSET;
+include_once 'config.php';
 
-    $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ]);
-} catch (PDOException $e) {
-    die('Cannot connect to the database. Check config.php and make sure MySQL is running in XAMPP.');
+// Connect - just like mysqli_connect in class
+$conn = mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+
+if (!$conn) {
+    die("Database connection failed. Make sure MySQL is running in XAMPP.");
 }
+
+// Make sure text (Arabic, emojis etc.) works properly
+mysqli_set_charset($conn, "utf8mb4");

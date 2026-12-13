@@ -1,33 +1,24 @@
 <?php
+// Main page - shows all conversations and the user list
+// Same structure as home.php from class: session check, then HTML
 
-// Main page: list conversations, users, friend requests.
-require_once 'config.php';
-require_once 'db.php';
-require_once 'classes.php';
-require_once 'functions.php';
-
+include 'db.php';
+include 'classes.php';
+include 'functions.php';
 startSession();
-header('Content-Type: text/html; charset=utf-8');
 requireLogin();
+header('Content-Type: text/html; charset=utf-8');
 
 $user = currentUser();
 
-// load
-$conversations = Conversation::selectForUser($pdo, $user['id']);
+// Load data for this page
+$conversations  = Conversation::getForUser($conn, $user['id']);
+$allUsers       = Utilisateur::getAllExcept($conn, $user['id']);
+$pendingReqs    = DemandeAmi::getPending($conn, $user['id']);
+$sentIds        = DemandeAmi::getSentIds($conn, $user['id']);
+$friendIds      = DemandeAmi::getFriendIds($conn, $user['id']);
 
-// load
-$allUsers = Utilisateur::selectAllExcept($pdo, $user['id']);
-
-// Demandes d'amitié en attente reçues
-$pendingRequests = FriendRequest::getPendingReceived($pdo, $user['id']);
-
-// IDs des demandes envoyées et en attente (pour afficher "En attente" sur le bouton)
-$sentPendingIds = FriendRequest::getSentPendingIds($pdo, $user['id']);
-
-// IDs des amis acceptés
-$friendIds = FriendRequest::getFriendIds($pdo, $user['id']);
-
-$lang = getLang();
+$lang  = getLang();
 $isRtl = $lang === 'ar';
 ?>
 <!DOCTYPE html>
@@ -35,7 +26,7 @@ $isRtl = $lang === 'ar';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RELAY — <?= t('conversations') ?></title>
+    <title>RELAY - <?= t('conversations') ?></title>
     <?php if ($isRtl): ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <?php else: ?>
@@ -44,10 +35,8 @@ $isRtl = $lang === 'ar';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/style.css" rel="stylesheet">
     <script>
-        (function() {
-            var t = localStorage.getItem('relay-theme') || 'dark';
-            document.documentElement.setAttribute('data-bs-theme', t);
-        })();
+        var saved = localStorage.getItem('relay-theme') || 'dark';
+        document.documentElement.setAttribute('data-bs-theme', saved);
     </script>
 </head>
 <body>
@@ -57,104 +46,95 @@ $isRtl = $lang === 'ar';
 <div class="container-fluid px-0">
 <div class="row g-0" style="min-height:calc(100vh - 56px);">
 
-    <!-- ── Colonne gauche : conversations ── -->
+    <!-- Left column: conversations list -->
     <div class="col-12 col-md-4 col-lg-3 border-end" style="overflow-y:auto;max-height:calc(100vh - 56px);">
 
         <!-- Flash messages -->
-        <?php foreach (['success','info','error'] as $ftype): ?>
-            <?php $fmsg = getFlash($ftype); ?>
-            <?php if ($fmsg): ?>
-                <div class="alert alert-<?= $ftype === 'error' ? 'danger' : ($ftype === 'info' ? 'secondary' : 'success') ?> alert-dismissible fade show m-2 mb-0">
-                    <?= e($fmsg) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
-        <?php endforeach; ?>
+        <?php foreach (['success', 'info', 'error'] as $type):
+            $msg = getFlash($type);
+            if ($msg): ?>
+            <div class="alert alert-<?= $type === 'error' ? 'danger' : ($type === 'info' ? 'secondary' : 'success') ?> alert-dismissible fade show m-2 mb-0 small">
+                <?= e($msg) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php endif; endforeach; ?>
 
         <div class="p-3 d-flex justify-content-between align-items-center border-bottom">
             <h6 class="mb-0 fw-semibold"><?= t('conversations') ?></h6>
-            <div class="d-flex gap-1">
-                <a href="create_group.php" class="btn btn-sm btn-outline-secondary" title="<?= t('create_group') ?>">
-                    <i class="bi bi-people-fill"></i>
-                </a>
-            </div>
+            <a href="create_group.php" class="btn btn-sm btn-outline-secondary" title="<?= t('create_group') ?>">
+                <i class="bi bi-people-fill"></i>
+            </a>
         </div>
 
         <?php if (empty($conversations)): ?>
             <div class="text-center text-muted p-4">
                 <i class="bi bi-chat-dots opacity-25 fs-1 d-block mb-2"></i>
-                <p class="mb-0 small"><?= t('no_conversations') ?></p>
+                <p class="small mb-0"><?= t('no_conversations') ?></p>
                 <small><?= t('no_conversations_hint') ?></small>
             </div>
         <?php else: ?>
-            <?php foreach ($conversations as $conv): ?>
-                <?php
-                // determine
+            <?php foreach ($conversations as $conv):
+                // Get display name for this conversation
                 if ($conv['type'] === 'private') {
-                    // Trouver l'autre membre pour les conversations privées
-                    $members = Conversation::getMembers($pdo, $conv['id']);
-                    $displayName = t('private');
+                    $members = Conversation::getMembers($conn, $conv['id']);
+                    $name = t('private');
                     foreach ($members as $m) {
                         if ($m['id'] != $user['id']) {
-                            $displayName = $m['prenom'] . ' ' . $m['nom'];
+                            $name = $m['prenom'] . ' ' . $m['nom'];
                             break;
                         }
                     }
                 } else {
-                    $displayName = $conv['titre'] ?? t('group');
+                    $name = $conv['titre'] ?? t('group');
                 }
+
+                // Build a friendly preview for the last message
                 $preview = $conv['last_message'] ?? '';
-                // Prévisualisation lisible selon le type du dernier message
-                if ($conv['last_type'] === 'gif') {
-                    $preview = '🎬 GIF';
-                } elseif ($conv['last_type'] === 'media') {
-                    $preview = '📎 ' . ($conv['last_message'] !== '' ? $conv['last_message'] : t('attach_file'));
-                }
-                if ($preview && mb_strlen($preview) > 40) $preview = mb_substr($preview, 0, 40) . '…';
-                ?>
-                <a href="conversation.php?id=<?= (int)$conv['id'] ?>" class="conv-item text-decoration-none">
-                    <div class="avatar-circle <?= avatarColor($conv['id']) ?> flex-shrink-0">
-                        <?php if ($conv['type'] === 'group'): ?>
-                            <i class="bi bi-people-fill" style="font-size:.8rem;"></i>
-                        <?php else: ?>
-                            <?= e(mb_substr($displayName, 0, 2)) ?>
-                        <?php endif; ?>
-                    </div>
-                    <div class="flex-grow-1 overflow-hidden">
-                        <div class="conv-name text-truncate"><?= e($displayName) ?></div>
-                        <div class="conv-preview">
-                            <?php if ($conv['type'] === 'group'): ?>
-                                <span class="badge bg-secondary-subtle text-secondary-emphasis me-1" style="font-size:.65rem;"><?= t('group') ?></span>
-                            <?php endif; ?>
-                            <?= $preview ? e($preview) : '<span class="fst-italic">' . t('no_messages') . '</span>' ?>
-                        </div>
-                    </div>
-                    <?php if ($conv['last_message_time']): ?>
-                        <small class="text-muted flex-shrink-0 align-self-start"><?= formatDate($conv['last_message_time']) ?></small>
+                if ($conv['last_type'] === 'gif')   $preview = '🎬 GIF';
+                if ($conv['last_type'] === 'media')  $preview = '📎 ' . t('attach_file');
+                if (mb_strlen($preview) > 38) $preview = mb_substr($preview, 0, 38) . '…';
+            ?>
+            <a href="conversation.php?id=<?= (int)$conv['id'] ?>" class="conv-item">
+                <div class="avatar-circle <?= avatarColor($conv['id']) ?> flex-shrink-0">
+                    <?php if ($conv['type'] === 'group'): ?>
+                        <i class="bi bi-people-fill" style="font-size:.75rem;"></i>
+                    <?php else: ?>
+                        <?= e(mb_substr($name, 0, 2)) ?>
                     <?php endif; ?>
-                </a>
+                </div>
+                <div class="flex-grow-1 overflow-hidden">
+                    <div class="conv-name text-truncate"><?= e($name) ?></div>
+                    <div class="conv-preview">
+                        <?php if ($conv['type'] === 'group'): ?>
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis me-1" style="font-size:.6rem;"><?= t('group') ?></span>
+                        <?php endif; ?>
+                        <?= $preview ? e($preview) : '<span class="fst-italic">' . t('no_messages') . '</span>' ?>
+                    </div>
+                </div>
+                <?php if ($conv['last_time']): ?>
+                    <small class="text-muted flex-shrink-0"><?= formatDate($conv['last_time']) ?></small>
+                <?php endif; ?>
+            </a>
             <?php endforeach; ?>
         <?php endif; ?>
     </div>
 
-    <!-- ── Colonne droite : utilisateurs et amis ── -->
+    <!-- Right column: users + friends -->
     <div class="col-12 col-md-8 col-lg-9 p-3" style="overflow-y:auto;max-height:calc(100vh - 56px);">
 
-        <!-- Demandes d'amitié en attente -->
-        <?php if (!empty($pendingRequests)): ?>
+        <!-- Pending friend requests -->
+        <?php if (!empty($pendingReqs)): ?>
         <div class="mb-4">
-            <h6 class="text-muted mb-2 fw-semibold">
+            <h6 class="text-muted fw-semibold mb-2">
                 <i class="bi bi-person-plus me-1"></i><?= t('friend_requests') ?>
-                <span class="badge bg-primary ms-1"><?= count($pendingRequests) ?></span>
+                <span class="badge bg-primary ms-1"><?= count($pendingReqs) ?></span>
             </h6>
-            <?php foreach ($pendingRequests as $req): ?>
+            <?php foreach ($pendingReqs as $req): ?>
             <div class="d-flex align-items-center gap-3 p-2 rounded mb-2 bg-body-secondary">
                 <div class="avatar-circle <?= avatarColor($req['sender_id']) ?>">
-                    <?= e(avatarInitials($req['prenom'], $req['nom'])) ?>
+                    <?= e(initials($req['prenom'], $req['nom'])) ?>
                 </div>
-                <div class="flex-grow-1">
-                    <div class="fw-semibold"><?= e($req['prenom'] . ' ' . $req['nom']) ?></div>
-                </div>
+                <div class="flex-grow-1 fw-semibold small"><?= e($req['prenom'] . ' ' . $req['nom']) ?></div>
                 <form method="POST" action="friends.php" class="d-inline">
                     <?= csrfField() ?>
                     <input type="hidden" name="action" value="accept">
@@ -172,48 +152,41 @@ $isRtl = $lang === 'ar';
         </div>
         <?php endif; ?>
 
-        <!-- Liste des utilisateurs -->
-        <h6 class="text-muted mb-3 fw-semibold">
+        <!-- All users list -->
+        <h6 class="text-muted fw-semibold mb-3">
             <i class="bi bi-people me-1"></i><?= t('users') ?>
         </h6>
 
         <?php if (empty($allUsers)): ?>
-            <p class="text-muted"><?= t('no_other_users') ?></p>
+            <p class="text-muted small"><?= t('no_other_users') ?></p>
         <?php else: ?>
         <div class="row g-2">
-            <?php foreach ($allUsers as $u): ?>
-            <?php
-            $isFriend  = in_array($u['id'], $friendIds);
-            $isPending = in_array($u['id'], $sentPendingIds);
+            <?php foreach ($allUsers as $u):
+                $isFriend  = in_array($u['id'], $friendIds);
+                $isPending = in_array($u['id'], $sentIds);
             ?>
             <div class="col-12 col-sm-6 col-lg-4">
                 <div class="d-flex align-items-center gap-2 p-2 rounded bg-body-secondary h-100">
                     <div class="avatar-circle <?= avatarColor($u['id']) ?> flex-shrink-0">
-                        <?= e(avatarInitials($u['prenom'], $u['nom'])) ?>
+                        <?= e(initials($u['prenom'], $u['nom'])) ?>
                     </div>
                     <div class="flex-grow-1 overflow-hidden">
                         <div class="fw-semibold text-truncate small"><?= e($u['prenom'] . ' ' . $u['nom']) ?></div>
-                        <div class="text-muted" style="font-size:.72rem;"><?= e($u['email']) ?></div>
+                        <div class="text-muted" style="font-size:.7rem;"><?= e($u['email']) ?></div>
                     </div>
                     <div class="d-flex flex-column gap-1">
                         <?php if ($isFriend): ?>
-                            <!-- Message directement -->
                             <form method="POST" action="friends.php">
                                 <?= csrfField() ?>
                                 <input type="hidden" name="action" value="message">
                                 <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-outline-primary" title="<?= t('message') ?>">
-                                    <i class="bi bi-chat-fill"></i>
-                                </button>
+                                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-chat-fill"></i></button>
                             </form>
-                            <!-- Retirer ami -->
                             <form method="POST" action="friends.php">
                                 <?= csrfField() ?>
                                 <input type="hidden" name="action" value="remove">
                                 <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-outline-danger" title="<?= t('unfriend') ?>">
-                                    <i class="bi bi-person-dash"></i>
-                                </button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-person-dash"></i></button>
                             </form>
                         <?php elseif ($isPending): ?>
                             <button class="btn btn-sm btn-outline-secondary" disabled><?= t('pending') ?></button>
@@ -222,9 +195,7 @@ $isRtl = $lang === 'ar';
                                 <?= csrfField() ?>
                                 <input type="hidden" name="action" value="send">
                                 <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-outline-success" title="<?= t('add_friend') ?>">
-                                    <i class="bi bi-person-plus"></i>
-                                </button>
+                                <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-person-plus"></i></button>
                             </form>
                         <?php endif; ?>
                     </div>
@@ -234,6 +205,7 @@ $isRtl = $lang === 'ar';
         </div>
         <?php endif; ?>
     </div>
+
 </div>
 </div>
 

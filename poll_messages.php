@@ -1,71 +1,62 @@
 <?php
+// Polling endpoint - called by JavaScript every 2 seconds
+// Returns new messages as JSON (not HTML)
+// If no new messages, returns empty array []
 
-// JSON endpoint called by JS every 2 s to fetch new messages.
-require_once 'config.php';
-require_once 'db.php';
-require_once 'classes.php';
-require_once 'functions.php';
-
+include 'db.php';
+include 'classes.php';
+include 'functions.php';
 startSession();
 
-// Répondre en JSON uniquement
 header('Content-Type: application/json; charset=utf-8');
 
 $user = currentUser();
 if (!$user) {
     http_response_code(401);
-    echo json_encode(['error' => 'Non authentifié']);
+    echo json_encode(['error' => 'Not logged in']);
     exit;
 }
 
 $convId = (int)($_GET['conversation_id'] ?? 0);
 if (!$convId) {
     http_response_code(400);
-    echo json_encode(['error' => 'conversation_id manquant']);
+    echo json_encode(['error' => 'Missing conversation_id']);
     exit;
 }
 
-// Vérification d'autorisation
-$conv = Conversation::findForUser($pdo, $convId, $user['id']);
+// Security: user must be a member
+$conv = Conversation::getForUserById($conn, $convId, $user['id']);
 if (!$conv) {
     http_response_code(403);
-    echo json_encode(['error' => 'Accès refusé']);
+    echo json_encode(['error' => 'Access denied']);
     exit;
 }
 
-// Timestamp du dernier message connu
-$after = $_GET['after'] ?? '';
+// Get messages after the last timestamp (or all if no timestamp)
+$after    = $_GET['after'] ?? '';
+$messages = $after
+    ? Message::getAfter($conn, $convId, $after)
+    : Message::getAll($conn, $convId);
 
-if ($after) {
-    $messages = Message::selectAfter($pdo, $convId, $after);
-} else {
-    $messages = Message::selectForConversation($pdo, $convId);
-}
-
-// build
+// Build JSON response
 $result = [];
 foreach ($messages as $m) {
-    $isMine   = (int)$m['user_id'] === $user['id'];
-    $initials = $m['prenom'] ? avatarInitials($m['prenom'], $m['nom'] ?? '') : 'N';
-
+    $isMine = (int)$m['user_id'] === $user['id'];
     $item = [
-        'id'          => (int)$m['id'],
-        'contenu'     => $m['contenu'],
-        'type'        => $m['type'],
-        'envoye_le'   => $m['envoye_le'],           // Utilisé pour le prochain "after"
-        'envoye_le_h' => formatTime($m['envoye_le']), // "14:35" pour affichage
-        'is_mine'     => $isMine,
-        'auteur'      => $m['prenom'] ? trim($m['prenom'] . ' ' . $m['nom']) : 'NOVA',
-        'initiales'   => $initials,
-        'user_id'     => $m['user_id'] ? (int)$m['user_id'] : null,
+        'id'        => (int)$m['id'],
+        'contenu'   => $m['contenu'],
+        'type'      => $m['type'],
+        'envoye_le' => $m['envoye_le'],           // used by JS as next 'after'
+        'time'      => timeOnly($m['envoye_le']),  // "14:35" for display
+        'is_mine'   => $isMine,
+        'author'    => $m['prenom'] ? trim($m['prenom'] . ' ' . $m['nom']) : 'NOVA',
+        'initials'  => $m['prenom'] ? initials($m['prenom'], $m['nom'] ?? '') : 'N',
+        'user_id'   => $m['user_id'] ? (int)$m['user_id'] : null
     ];
-
-    // add
     if ($m['type'] === 'media') {
-        $item['media_url']  = Message::getMediaUrl($m['media_path']);
+        $item['media_url']  = Message::mediaUrl($m['media_path']);
         $item['media_type'] = $m['media_type'];
     }
-
     $result[] = $item;
 }
 

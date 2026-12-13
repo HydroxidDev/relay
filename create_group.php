@@ -1,47 +1,31 @@
 <?php
-
-// Create a group conversation.
-require_once 'config.php';
-require_once 'db.php';
-require_once 'classes.php';
-require_once 'functions.php';
-
+// Create a group conversation
+include 'db.php';
+include 'classes.php';
+include 'functions.php';
 startSession();
-header('Content-Type: text/html; charset=utf-8');
 requireLogin();
+header('Content-Type: text/html; charset=utf-8');
 
-$user   = currentUser();
-$errors = [];
-$titre  = '';
+$user    = currentUser();
+$allUsers = Utilisateur::getAllExcept($conn, $user['id']);
+$errName = $errMembers = '';
+$titre = '';
 
-// Tous les autres utilisateurs (sélectionnables comme membres)
-$allUsers = Utilisateur::selectAllExcept($pdo, $user['id']);
+if (isset($_POST['submit'])) {
+    checkCsrf();
+    $titre   = post('titre');
+    $userIds = $_POST['user_ids'] ?? [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verifyCsrf();
+    if (!$titre)           $errName    = t('val_group_name');
+    if (empty($userIds))   $errMembers = t('val_group_members');
 
-    $titre    = post('titre');
-    $userIds  = $_POST['user_ids'] ?? [];
-
-    if (!$titre) {
-        $errors['titre'] = t('val_group_name');
-    } elseif (mb_strlen($titre) > 150) {
-        $errors['titre'] = 'Le nom du groupe ne peut pas dépasser 150 caractères.';
-    }
-
-    if (empty($userIds)) {
-        $errors['members'] = t('val_group_members');
-    }
-
-    if (empty($errors)) {
-        // Créer la conversation de groupe
-        $conv = new Conversation('group', $titre);
-        $convId = $conv->insertConversation($pdo);
-
-        // add
+    if (!$errName && !$errMembers) {
+        $conv   = new Conversation('group', $titre);
+        $convId = $conv->save($conn);
+        // Add creator + selected members
         $members = array_unique(array_merge([$user['id']], array_map('intval', $userIds)));
-        Conversation::addMembers($pdo, $convId, $members);
-
+        Conversation::addMembers($conn, $convId, $members);
         redirect('conversation.php?id=' . $convId);
     }
 }
@@ -54,7 +38,7 @@ $isRtl = $lang === 'ar';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RELAY — <?= t('create_group') ?></title>
+    <title>RELAY - <?= t('create_group') ?></title>
     <?php if ($isRtl): ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <?php else: ?>
@@ -62,81 +46,49 @@ $isRtl = $lang === 'ar';
     <?php endif; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/style.css" rel="stylesheet">
-    <script>
-        (function() {
-            var t = localStorage.getItem('relay-theme') || 'dark';
-            document.documentElement.setAttribute('data-bs-theme', t);
-        })();
-    </script>
+    <script>var saved=localStorage.getItem('relay-theme')||'dark';document.documentElement.setAttribute('data-bs-theme',saved);</script>
 </head>
 <body>
-
 <?php include 'navbar.php'; ?>
-
-<div class="container" style="max-width:600px;padding-top:2rem;">
+<div class="container" style="max-width:580px;padding-top:2rem;">
     <a href="chat.php" class="text-muted text-decoration-none d-inline-flex align-items-center gap-1 mb-3">
         <i class="bi bi-arrow-left"></i> <?= t('back') ?>
     </a>
-
     <div class="card">
         <div class="card-body p-4">
-            <h4 class="mb-4">
-                <i class="bi bi-people-fill me-2"></i><?= t('create_group') ?>
-            </h4>
-
-            <form method="POST" action="create_group.php">
+            <h4 class="mb-4"><i class="bi bi-people-fill me-2"></i><?= t('create_group') ?></h4>
+            <form method="POST">
                 <?= csrfField() ?>
-
-                <!-- Nom du groupe -->
                 <div class="mb-3">
-                    <label class="form-label fw-semibold" for="titre"><?= t('group_name') ?></label>
-                    <input type="text" id="titre" name="titre"
-                           class="form-control <?= isset($errors['titre']) ? 'is-invalid' : '' ?>"
-                           value="<?= e($titre) ?>"
-                           placeholder="<?= t('group_name_placeholder') ?>"
-                           maxlength="150" required>
-                    <?php if (isset($errors['titre'])): ?>
-                        <div class="invalid-feedback"><?= e($errors['titre']) ?></div>
-                    <?php endif; ?>
+                    <label class="form-label fw-semibold"><?= t('group_name') ?></label>
+                    <input type="text" name="titre" class="form-control <?= $errName ? 'is-invalid' : '' ?>"
+                           value="<?= e($titre) ?>" placeholder="<?= t('group_name_placeholder') ?>" maxlength="150">
+                    <?php if ($errName): ?><div class="invalid-feedback"><?= e($errName) ?></div><?php endif; ?>
                 </div>
-
-                <!-- Sélection des membres -->
                 <div class="mb-4">
                     <label class="form-label fw-semibold"><?= t('select_members') ?></label>
-                    <?php if (isset($errors['members'])): ?>
-                        <div class="text-danger small mb-2"><?= e($errors['members']) ?></div>
-                    <?php endif; ?>
-
-                    <?php if (empty($allUsers)): ?>
-                        <p class="text-muted"><?= t('no_other_users') ?></p>
-                    <?php else: ?>
+                    <?php if ($errMembers): ?><div class="text-danger small mb-2"><?= e($errMembers) ?></div><?php endif; ?>
                     <div class="row g-2">
                         <?php foreach ($allUsers as $u): ?>
                         <div class="col-12 col-sm-6">
-                            <label class="d-flex align-items-center gap-2 p-2 rounded bg-body-secondary user-select-none" style="cursor:pointer;">
-                                <input type="checkbox" name="user_ids[]" value="<?= (int)$u['id'] ?>"
-                                       class="form-check-input flex-shrink-0 m-0"
-                                       <?= (!empty($_POST['user_ids']) && in_array($u['id'], $_POST['user_ids'])) ? 'checked' : '' ?>>
-                                <div class="avatar-circle <?= avatarColor($u['id']) ?> flex-shrink-0"
-                                     style="width:28px;height:28px;font-size:.65rem;">
-                                    <?= e(avatarInitials($u['prenom'], $u['nom'])) ?>
+                            <label class="d-flex align-items-center gap-2 p-2 rounded bg-body-secondary" style="cursor:pointer;">
+                                <input type="checkbox" name="user_ids[]" value="<?= (int)$u['id'] ?>" class="form-check-input m-0">
+                                <div class="avatar-circle <?= avatarColor($u['id']) ?>" style="width:26px;height:26px;font-size:.6rem;">
+                                    <?= e(initials($u['prenom'], $u['nom'])) ?>
                                 </div>
                                 <span class="small text-truncate"><?= e($u['prenom'] . ' ' . $u['nom']) ?></span>
                             </label>
                         </div>
                         <?php endforeach; ?>
                     </div>
-                    <?php endif; ?>
                 </div>
-
-                <button type="submit" class="btn btn-primary w-100">
+                <button name="submit" type="submit" class="btn btn-primary w-100">
                     <i class="bi bi-people-fill me-2"></i><?= t('create_group_btn') ?>
                 </button>
             </form>
         </div>
     </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="assets/app.js"></script>
 </body>
