@@ -6,94 +6,106 @@
 <title>RELAY — Diagrammes MERISE 2</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0d1117;color:#c9d1d9;font-family:system-ui,sans-serif;padding:1.5rem}
-h1{color:#4f9ede;font-size:1.6rem;margin-bottom:.3rem}
-p{color:#8b949e;margin-bottom:1.5rem;font-size:.9rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
-.card{background:#161b22;border:1px solid #30363d;border-radius:.5rem;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;text-decoration:none}
-.card:hover{border-color:#4f9ede;transform:translateY(-2px)}
-.card img,.card object{width:100%;height:200px;object-fit:contain;background:#1a1a2e;display:block}
-.card-body{padding:.8rem}
-.card-body h3{color:#e6edf3;font-size:1rem;margin-bottom:.3rem}
-.card-body p{color:#8b949e;font-size:.82rem;margin:0}
-.badge{display:inline-block;background:#1d3a6e;color:#79c0ff;padding:.1rem .5rem;border-radius:.3rem;font-size:.72rem;margin-bottom:.4rem}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;padding:1.5rem;cursor:zoom-out}
-#modal img{max-width:100%;max-height:90vh;display:block;margin:auto;border-radius:.5rem}
-#modal-close{position:fixed;top:1rem;right:1.5rem;background:#30363d;color:#c9d1d9;border:none;border-radius:.4rem;padding:.4rem .8rem;cursor:pointer;font-size:1rem}
+body{background:#0d1117;color:#c9d1d9;font-family:system-ui,sans-serif;padding:1.5rem;min-height:100vh}
+h1{color:#58a6ff;font-size:1.5rem;margin-bottom:.3rem}
+.sub{color:#8b949e;font-size:.88rem;margin-bottom:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:2rem}
+.card{background:#161b22;border:1px solid #30363d;border-radius:.5rem;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;text-decoration:none;display:block}
+.card:hover{border-color:#58a6ff;transform:translateY(-3px)}
+.card-img{width:100%;height:220px;object-fit:contain;background:#0d1117;display:block;border-bottom:1px solid #30363d}
+.card-body{padding:.8rem 1rem}
+.card-body h3{color:#e6edf3;font-size:.95rem;margin-bottom:.25rem}
+.card-body p{color:#8b949e;font-size:.8rem;margin:0}
+.badge{display:inline-block;background:#1d3a6e;color:#79c0ff;padding:.1rem .5rem;border-radius:.3rem;font-size:.7rem;margin-bottom:.4rem}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;padding:1.5rem;cursor:zoom-out;overflow:auto;display:flex;align-items:center;justify-content:center}
+#modal.open{display:flex}
+#modal img{max-width:98%;max-height:95vh;border-radius:.5rem;cursor:default}
+#modal-close{position:fixed;top:.8rem;right:1rem;background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:.35rem;padding:.35rem .8rem;cursor:pointer;font-size:.9rem;z-index:101}
+.dl-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.dl-btn{background:#1d3a6e;color:#79c0ff;padding:.4rem .9rem;border-radius:.35rem;font-size:.82rem;text-decoration:none;border:1px solid #30363d}
+.dl-btn:hover{background:#1f6feb;color:#fff}
+.note{background:#161b22;border:1px solid #30363d;border-radius:.4rem;padding:.8rem 1rem;font-size:.84rem;color:#8b949e;margin-bottom:1rem}
 </style>
 </head>
 <body>
 <h1>📊 Diagrammes MERISE 2 — RELAY</h1>
-<p>Cliquez un diagramme pour l'agrandir. Téléchargez le fichier .svg pour l'imprimer ou l'insérer dans un rapport.</p>
+<p class="sub">Cliquez un diagramme pour l'agrandir en plein écran. Utilisez les liens ⬇ pour télécharger le SVG.</p>
+
+<div class="note">
+  <strong>Comment trouver ces diagrammes ?</strong><br>
+  → <code>docs/diagrams/index.html</code> (ce fichier) · depuis <code>project-guide.html</code> (section MERISE 2) · depuis <code>docs/MERISE.md</code>
+</div>
 
 <div class="grid">
-
-  <a class="card" onclick="open_('MCD.svg','MCD — Modèle Conceptuel des Données')">
-    <img src="MCD.svg" alt="MCD"/>
+  <a class="card" onclick="zoom('MCD.svg','MCD — Modèle Conceptuel des Données')">
+    <img class="card-img" src="MCD.svg" alt="MCD" loading="eager">
     <div class="card-body">
       <span class="badge">Données · Conceptuel</span>
       <h3>MCD</h3>
-      <p>Entités, associations, cardinalités. Représentation métier pure sans contrainte technique.</p>
+      <p>5 entités, associations ovales, cardinalités. Représentation métier pure.</p>
     </div>
   </a>
-
-  <a class="card" onclick="open_('MLD.svg','MLD — Modèle Logique des Données')">
-    <img src="MLD.svg" alt="MLD"/>
+  <a class="card" onclick="zoom('MLD.svg','MLD — Modèle Logique des Données')">
+    <img class="card-img" src="MLD.svg" alt="MLD" loading="lazy">
     <div class="card-body">
       <span class="badge">Données · Logique</span>
       <h3>MLD</h3>
-      <p>Tables, clés primaires (PK), clés étrangères (FK), contraintes UNIQUE. 6 tables totales.</p>
+      <p>6 tables avec PK (#), FK et contraintes UQ. 2 tables pivot vertes.</p>
     </div>
   </a>
-
-  <a class="card" onclick="open_('MCT.svg','MCT — Modèle Conceptuel des Traitements')">
-    <img src="MCT.svg" alt="MCT"/>
+  <a class="card" onclick="zoom('MCT.svg','MCT — Modèle Conceptuel des Traitements')">
+    <img class="card-img" src="MCT.svg" alt="MCT" loading="lazy">
     <div class="card-body">
       <span class="badge">Traitements · Conceptuel</span>
       <h3>MCT</h3>
-      <p>Événements → opérations → règles d'émission → résultats. 5 traitements principaux.</p>
+      <p>6 traitements : connexion, inscription, message, polling, NOVA, amis.</p>
     </div>
   </a>
-
-  <a class="card" onclick="open_('CVO.svg','CVO — Cycle de Vie des Objets')">
-    <img src="CVO.svg" alt="CVO"/>
+  <a class="card" onclick="zoom('CVO.svg','CVO — Cycle de Vie des Objets')">
+    <img class="card-img" src="CVO.svg" alt="CVO" loading="lazy">
     <div class="card-body">
       <span class="badge">Merise 2 · États</span>
       <h3>CVO</h3>
-      <p>États successifs de UTILISATEUR, MESSAGE, FRIEND_REQUEST et NOVA_HISTORY.</p>
+      <p>4 cycles de vie : UTILISATEUR, MESSAGE, FRIEND_REQUEST, NOVA_HISTORY.</p>
     </div>
   </a>
-
-  <a class="card" onclick="open_('UML_Classes.svg','UML — Diagramme de Classes PHP')">
-    <img src="UML_Classes.svg" alt="UML Classes"/>
+  <a class="card" onclick="zoom('UML_Classes.svg','UML — Diagramme de Classes PHP')">
+    <img class="card-img" src="UML_Classes.svg" alt="UML" loading="lazy">
     <div class="card-body">
       <span class="badge">OOP · UML</span>
       <h3>UML Classes PHP</h3>
-      <p>5 classes : Utilisateur, Conversation, Message, FriendRequest, NovaHistory. Propriétés, méthodes, relations.</p>
+      <p>5 classes avec propriétés, méthodes, visibilité et relations.</p>
     </div>
   </a>
-
 </div>
 
-<h2 style="color:#4f9ede;margin-bottom:.5rem">Téléchargements directs</h2>
-<div style="display:flex;gap:.5rem;flex-wrap:wrap">
-  <a href="MCD.svg" download style="background:#1d3a6e;color:#79c0ff;padding:.4rem .9rem;border-radius:.4rem;font-size:.85rem;text-decoration:none">⬇ MCD.svg</a>
-  <a href="MLD.svg" download style="background:#1d3a6e;color:#79c0ff;padding:.4rem .9rem;border-radius:.4rem;font-size:.85rem;text-decoration:none">⬇ MLD.svg</a>
-  <a href="MCT.svg" download style="background:#1d3a6e;color:#79c0ff;padding:.4rem .9rem;border-radius:.4rem;font-size:.85rem;text-decoration:none">⬇ MCT.svg</a>
-  <a href="CVO.svg" download style="background:#1d3a6e;color:#79c0ff;padding:.4rem .9rem;border-radius:.4rem;font-size:.85rem;text-decoration:none">⬇ CVO.svg</a>
-  <a href="UML_Classes.svg" download style="background:#1d3a6e;color:#79c0ff;padding:.4rem .9rem;border-radius:.4rem;font-size:.85rem;text-decoration:none">⬇ UML_Classes.svg</a>
+<h2 style="color:#58a6ff;margin-bottom:.6rem;font-size:1.1rem">Téléchargements</h2>
+<div class="dl-row">
+  <a href="MCD.svg"         download class="dl-btn">⬇ MCD.svg</a>
+  <a href="MLD.svg"         download class="dl-btn">⬇ MLD.svg</a>
+  <a href="MCT.svg"         download class="dl-btn">⬇ MCT.svg</a>
+  <a href="CVO.svg"         download class="dl-btn">⬇ CVO.svg</a>
+  <a href="UML_Classes.svg" download class="dl-btn">⬇ UML_Classes.svg</a>
+  <a href="../../project-guide.html" class="dl-btn" style="background:#21262d">← Guide du projet</a>
 </div>
 
-<div id="modal" onclick="this.style.display='none'">
-  <button id="modal-close" onclick="document.getElementById('modal').style.display='none'">✕ Fermer</button>
-  <img id="modal-img" src="" alt="">
+<div id="modal" onclick="closeModal()">
+  <button id="modal-close" onclick="closeModal()">✕ Fermer</button>
+  <img id="modal-img" src="" alt="" onclick="event.stopPropagation()">
 </div>
 
 <script>
-function open_(src, title) {
+function zoom(src, title) {
   document.getElementById('modal-img').src = src;
-  document.getElementById('modal').style.display = 'block';
+  document.getElementById('modal-img').alt = title;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('modal').style.display = 'flex';
 }
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+  document.getElementById('modal').classList.remove('open');
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
 </script>
 </body>
 </html>

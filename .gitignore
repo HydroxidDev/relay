@@ -1,27 +1,31 @@
 # ============================================================
 #  RELAY — .gitignore
-#  Fichiers à NE PAS inclure dans le dépôt Git.
-#  Ces fichiers sont soit sensibles (clés API, mots de passe)
-#  soit spécifiques à votre machine locale.
+#  Files that must NEVER be committed to Git.
 # ============================================================
 
-# Configuration locale avec vos vraies clés API et mots de passe
-# JAMAIS publié sur GitHub
+# --- Secrets (API keys, passwords) -------------------------
+.env
 config.php
+# Keep the examples so others know what variables to set
+!.env.example
+!config.example.php
 
-# Fichiers uploadés par les utilisateurs
-# Ces fichiers peuvent être volumineux et ne font pas partie du code
+# --- Uploaded user files ------------------------------------
 uploads/*
 !uploads/.gitkeep
 
-# Fichiers temporaires Windows
+# --- Wasmer local state -------------------------------------
+.wasmer/
+*.wasmer
+
+# --- PHP temp / cache ---------------------------------------
+*.log
+*.cache
+
+# --- OS / IDE junk ------------------------------------------
+.DS_Store
 Thumbs.db
 desktop.ini
-
-# Fichiers IDE
 .vscode/
 .idea/
 *.swp
-
-# Logs
-*.log

@@ -1,108 +1,158 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 560" font-family="Arial, sans-serif" font-size="12">
-  <rect width="1020" height="560" fill="#1a1a2e"/>
-  <text x="510" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#4f9ede">CVO — Cycle de Vie des Objets — RELAY</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" font-family="Arial,sans-serif" font-size="12">
+  <rect width="1100" height="620" fill="#0d1117"/>
+  <text x="550" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#58a6ff">CVO — Cycle de Vie des Objets — RELAY (Merise 2)</text>
+  <text x="550" y="50" text-anchor="middle" font-size="11" fill="#8b949e">Les rectangles représentent les états. Les flèches représentent les transitions (opérations du MCT).</text>
 
-  <!-- ── CVO UTILISATEUR ── -->
-  <text x="130" y="68" text-anchor="middle" fill="#4f9ede" font-size="14" font-weight="bold">UTILISATEUR</text>
-  <!-- circle initial -->
-  <circle cx="130" cy="90" r="12" fill="#3fb950"/>
-  <line x1="130" y1="102" x2="130" y2="120" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <rect x="60" y="120" width="140" height="30" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
-  <text x="130" y="139" text-anchor="middle" fill="white">inscrit</text>
-  <line x1="130" y1="150" x2="130" y2="168" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="140" y="162" fill="#e3b341" font-size="10">connexion OK</text>
-  <rect x="60" y="168" width="140" height="30" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
-  <text x="130" y="187" text-anchor="middle" fill="white">connecté</text>
-  <!-- two branches -->
-  <line x1="90" y1="198" x2="60" y2="224" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="45" y="216" fill="#e3b341" font-size="10">logout</text>
-  <line x1="175" y1="198" x2="205" y2="224" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="175" y="218" fill="#e3b341" font-size="10">→admin</text>
-  <rect x="10" y="224" width="120" height="30" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
-  <text x="70" y="243" text-anchor="middle" fill="white">déconnecté</text>
-  <rect x="145" y="224" width="120" height="30" fill="#2d1a4a" stroke="#9f7aea" stroke-width="2" rx="4"/>
-  <text x="205" y="243" text-anchor="middle" fill="#d2a8ff">admin</text>
-  <!-- final from deconnecte -->
-  <line x1="70" y1="254" x2="70" y2="274" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="75" y="268" fill="#e3b341" font-size="10">delete</text>
-  <circle cx="70" cy="284" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
-  <circle cx="70" cy="284" r="6" fill="#f85149"/>
-
-  <!-- ── CVO MESSAGE ── -->
-  <text x="400" y="68" text-anchor="middle" fill="#4f9ede" font-size="14" font-weight="bold">MESSAGE</text>
-  <circle cx="400" cy="90" r="12" fill="#3fb950"/>
-  <line x1="400" y1="102" x2="400" y2="120" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <rect x="330" y="120" width="140" height="30" fill="#1e3a5f" stroke="#4f9ede" stroke-width="2" rx="4"/>
-  <text x="400" y="139" text-anchor="middle" fill="white">en cours</text>
-  <line x1="370" y1="150" x2="355" y2="175" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <line x1="435" y1="150" x2="455" y2="175" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="310" y="168" fill="#e3b341" font-size="10">valide</text>
-  <text x="438" y="168" fill="#f85149" font-size="10">invalide</text>
-  <rect x="295" y="175" width="130" height="30" fill="#1a3a2a" stroke="#3fb950" stroke-width="2" rx="4"/>
-  <text x="360" y="194" text-anchor="middle" fill="#3fb950">sauvegardé</text>
-  <circle cx="360" cy="230" r="10" fill="none" stroke="#3fb950" stroke-width="2"/>
-  <circle cx="360" cy="230" r="6" fill="#3fb950"/>
-  <text x="372" y="234" fill="#8b949e" font-size="10">final</text>
-  <line x1="360" y1="205" x2="360" y2="220" stroke="#3fb950" stroke-width="1.5" marker-end="url(#arr)"/>
-  <circle cx="455" cy="190" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
-  <circle cx="455" cy="190" r="6" fill="#f85149"/>
-  <text x="468" y="194" fill="#f85149" font-size="10">annulé</text>
-
-  <!-- ── CVO FRIEND_REQUEST ── -->
-  <text x="680" y="68" text-anchor="middle" fill="#4f9ede" font-size="14" font-weight="bold">FRIEND_REQUEST</text>
-  <circle cx="680" cy="90" r="12" fill="#3fb950"/>
-  <line x1="680" y1="102" x2="680" y2="120" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <rect x="610" y="120" width="140" height="30" fill="#2d1a4a" stroke="#9f7aea" stroke-width="2" rx="4"/>
-  <text x="680" y="139" text-anchor="middle" fill="#d2a8ff">pending</text>
-  <line x1="640" y1="150" x2="618" y2="175" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <line x1="720" y1="150" x2="742" y2="175" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="590" y="168" fill="#e3b341" font-size="10">accept()</text>
-  <text x="724" y="168" fill="#f85149" font-size="10">decline()</text>
-  <rect x="558" y="175" width="130" height="30" fill="#1a3a2a" stroke="#3fb950" stroke-width="2" rx="4"/>
-  <text x="623" y="194" text-anchor="middle" fill="#3fb950">accepted</text>
-  <line x1="623" y1="205" x2="623" y2="225" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="630" y="219" fill="#e3b341" font-size="10">remove()</text>
-  <circle cx="623" cy="235" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
-  <circle cx="623" cy="235" r="6" fill="#f85149"/>
-  <circle cx="742" cy="190" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
-  <circle cx="742" cy="190" r="6" fill="#f85149"/>
-  <text x="754" y="194" fill="#f85149" font-size="10">supprimée</text>
-
-  <!-- ── CVO NOVA_HISTORY ── -->
-  <text x="890" y="68" text-anchor="middle" fill="#3fb950" font-size="14" font-weight="bold">NOVA_HISTORY</text>
-  <circle cx="890" cy="90" r="12" fill="#3fb950"/>
-  <line x1="890" y1="102" x2="890" y2="120" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <rect x="820" y="120" width="140" height="30" fill="#1a2a1a" stroke="#3fb950" stroke-width="2" rx="4"/>
-  <text x="890" y="139" text-anchor="middle" fill="#3fb950">user msg</text>
-  <line x1="890" y1="150" x2="890" y2="168" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="895" y="162" fill="#e3b341" font-size="10">réponse reçue</text>
-  <rect x="820" y="168" width="140" height="30" fill="#1a2a1a" stroke="#3fb950" stroke-width="2" rx="4"/>
-  <text x="890" y="187" text-anchor="middle" fill="#3fb950">reply msg</text>
-  <line x1="890" y1="198" x2="890" y2="216" stroke="#c9d1d9" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="895" y="210" fill="#e3b341" font-size="10">clear() / delete</text>
-  <circle cx="890" cy="226" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
-  <circle cx="890" cy="226" r="6" fill="#f85149"/>
-
-  <!-- Arrow marker -->
   <defs>
-    <marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="#c9d1d9"/>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#8b949e"/>
+    </marker>
+    <marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#3fb950"/>
     </marker>
   </defs>
 
-  <!-- Legend at bottom -->
-  <rect x="20" y="400" width="980" height="140" fill="#0d1117" rx="4"/>
-  <text x="510" y="425" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Légende CVO</text>
-  <circle cx="50" cy="455" r="10" fill="#3fb950"/>
-  <text x="68" y="459" fill="#c9d1d9">État initial</text>
-  <circle cx="200" cy="455" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
-  <circle cx="200" cy="455" r="6" fill="#f85149"/>
-  <text x="218" y="459" fill="#c9d1d9">État final</text>
-  <rect x="350" y="445" width="80" height="22" fill="#1e3a5f" stroke="#4f9ede" stroke-width="1.5" rx="2"/>
-  <text x="390" y="460" text-anchor="middle" fill="white">état</text>
-  <text x="445" y="459" fill="#c9d1d9">État intermédiaire</text>
-  <text x="650" y="459" fill="#e3b341">transition → déclenche une opération MCTA</text>
-  <text x="50" y="490" fill="#8b949e" font-size="11">• Le CVO se construit à partir du MCD et des MCTA (état avant / état après de chaque opération)</text>
-  <text x="50" y="510" fill="#8b949e" font-size="11">• Les transitions portent le nom de l'opération du MCT qui provoque le changement d'état</text>
-  <text x="50" y="530" fill="#8b949e" font-size="11">• Chaque entité a un état initial (création) et au moins un état final (suppression ou archivage)</text>
+  <!-- ══ UTILISATEUR (column 1) ══════════════════════════════════════════ -->
+  <text x="130" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#58a6ff">UTILISATEUR</text>
+  <!-- initial -->
+  <circle cx="130" cy="100" r="10" fill="#3fb950"/>
+  <text x="145" y="104" font-size="10" fill="#8b949e">état initial</text>
+  <line x1="130" y1="110" x2="130" y2="128" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <!-- état: inscrit -->
+  <rect x="60" y="128" width="140" height="30" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="130" y="147" text-anchor="middle" fill="#c9d1d9">inscrit</text>
+  <line x1="130" y1="158" x2="130" y2="178" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="135" y="172" fill="#e3b341" font-size="10">connexion OK</text>
+  <!-- état: connecté -->
+  <rect x="60" y="178" width="140" height="30" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="130" y="197" text-anchor="middle" fill="#c9d1d9">connecté</text>
+  <!-- branches -->
+  <polyline points="80,208 60,228 60,248" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="20" y="232" fill="#e3b341" font-size="10">logout</text>
+  <polyline points="185,208 215,228 215,248" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="188" y="232" fill="#e3b341" font-size="10">→admin</text>
+  <!-- état: déconnecté -->
+  <rect x="10" y="248" width="120" height="30" rx="3" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+  <text x="70" y="267" text-anchor="middle" fill="#8b949e">déconnecté</text>
+  <!-- état: admin -->
+  <rect x="155" y="248" width="120" height="30" rx="3" fill="#21262d" stroke="#8b6fed" stroke-width="1.5"/>
+  <text x="215" y="267" text-anchor="middle" fill="#d2a8ff">admin</text>
+  <!-- retour connexion depuis déconnecté -->
+  <polyline points="10,263 -5,263 -5,193 60,193" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a)"/>
+  <text x="0" y="230" font-size="9" fill="#8b949e">re-login</text>
+  <!-- admin peut être rétrogradé -->
+  <line x1="215" y1="278" x2="215" y2="298" stroke="#8b6fed" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a)"/>
+  <text x="220" y="292" fill="#e3b341" font-size="10">rétrograde</text>
+  <rect x="155" y="298" width="120" height="30" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="215" y="317" text-anchor="middle" fill="#c9d1d9">connecté</text>
+  <!-- suppresssion -->
+  <line x1="70" y1="278" x2="70" y2="298" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="75" y="293" fill="#e3b341" font-size="10">delete</text>
+  <circle cx="70" cy="308" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="70" cy="308" r="6" fill="#f85149"/>
+  <text x="84" y="312" font-size="10" fill="#f85149">état final</text>
+
+  <!-- ══ MESSAGE (column 2) ═══════════════════════════════════════════════ -->
+  <text x="430" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#58a6ff">MESSAGE</text>
+  <circle cx="430" cy="100" r="10" fill="#3fb950"/>
+  <line x1="430" y1="110" x2="430" y2="128" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="435" y="122" fill="#e3b341" font-size="10">form soumis</text>
+  <rect x="360" y="128" width="140" height="30" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="430" y="147" text-anchor="middle" fill="#c9d1d9">en validation</text>
+  <!-- branches -->
+  <polyline points="400,158 376,178 376,198" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="334" y="182" fill="#e3b341" font-size="10">valide C1∧C2</text>
+  <polyline points="460,158 490,178 490,198" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="460" y="182" fill="#f85149" font-size="10">invalide</text>
+  <!-- état: persisté -->
+  <rect x="320" y="198" width="120" height="30" rx="3" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="380" y="217" text-anchor="middle" fill="#3fb950">persisté en BD</text>
+  <circle cx="380" cy="260" r="10" fill="none" stroke="#3fb950" stroke-width="2"/>
+  <circle cx="380" cy="260" r="6" fill="#3fb950"/>
+  <text x="394" y="264" font-size="10" fill="#3fb950">final (permanent)</text>
+  <line x1="380" y1="228" x2="380" y2="250" stroke="#3fb950" stroke-width="1.5" marker-end="url(#ag)"/>
+  <!-- état: rejeté -->
+  <circle cx="490" cy="208" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="490" cy="208" r="6" fill="#f85149"/>
+  <text x="504" y="212" font-size="10" fill="#f85149">annulé</text>
+  <!-- profanity state -->
+  <polyline points="460,158 530,178 530,198" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a)"/>
+  <text x="488" y="175" fill="#f85149" font-size="10">profanité</text>
+  <circle cx="530" cy="208" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="530" cy="208" r="6" fill="#f85149"/>
+  <text x="544" y="212" font-size="10" fill="#f85149">bloqué</text>
+
+  <!-- ══ FRIEND_REQUEST (column 3) ════════════════════════════════════════ -->
+  <text x="730" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#58a6ff">FRIEND_REQUEST</text>
+  <circle cx="730" cy="100" r="10" fill="#3fb950"/>
+  <line x1="730" y1="110" x2="730" y2="128" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="735" y="122" fill="#e3b341" font-size="10">send()</text>
+  <rect x="660" y="128" width="140" height="30" rx="3" fill="#21262d" stroke="#8b6fed" stroke-width="1.5"/>
+  <text x="730" y="147" text-anchor="middle" fill="#d2a8ff">pending</text>
+  <polyline points="698,158 674,178 674,198" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="630" y="183" fill="#e3b341" font-size="10">accept()</text>
+  <polyline points="762,158 790,178 790,198" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="762" y="183" fill="#f85149" font-size="10">decline()</text>
+  <!-- état: accepted -->
+  <rect x="618" y="198" width="120" height="30" rx="3" fill="#1a3a2a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="678" y="217" text-anchor="middle" fill="#3fb950">accepted</text>
+  <line x1="678" y1="228" x2="678" y2="248" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="683" y="243" fill="#e3b341" font-size="10">remove()</text>
+  <circle cx="678" cy="258" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="678" cy="258" r="6" fill="#f85149"/>
+  <text x="692" y="262" font-size="10" fill="#f85149">supprimée</text>
+  <!-- declined = supprimée -->
+  <circle cx="790" cy="208" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="790" cy="208" r="6" fill="#f85149"/>
+  <text x="804" y="212" font-size="10" fill="#f85149">supprimée</text>
+
+  <!-- ══ NOVA_HISTORY (column 4) ═══════════════════════════════════════════ -->
+  <text x="980" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#3fb950">NOVA_HISTORY</text>
+  <circle cx="980" cy="100" r="10" fill="#3fb950"/>
+  <line x1="980" y1="110" x2="980" y2="128" stroke="#238636" stroke-width="1.5" marker-end="url(#ag)"/>
+  <text x="986" y="122" fill="#e3b341" font-size="10">msg envoyé</text>
+  <rect x="910" y="128" width="140" height="30" rx="3" fill="#1a2a1a" stroke="#238636" stroke-width="1.5"/>
+  <text x="980" y="147" text-anchor="middle" fill="#3fb950">user message</text>
+  <line x1="980" y1="158" x2="980" y2="178" stroke="#238636" stroke-width="1.5" marker-end="url(#ag)"/>
+  <text x="986" y="172" fill="#e3b341" font-size="10">reply reçue</text>
+  <rect x="910" y="178" width="140" height="30" rx="3" fill="#1a2a1a" stroke="#238636" stroke-width="1.5"/>
+  <text x="980" y="197" text-anchor="middle" fill="#3fb950">assistant reply</text>
+  <line x1="980" y1="208" x2="980" y2="228" stroke="#238636" stroke-width="1.5" marker-end="url(#ag)"/>
+  <text x="986" y="223" fill="#e3b341" font-size="10">suivant...</text>
+  <!-- loop arrow for more exchanges -->
+  <polyline points="910,210 882,210 882,138 910,138" fill="none" stroke="#238636" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ag)"/>
+  <text x="850" y="178" fill="#238636" font-size="9">boucle</text>
+  <!-- clear or delete -->
+  <rect x="910" y="228" width="140" height="30" rx="3" fill="#1a2a1a" stroke="#238636" stroke-width="1.5"/>
+  <text x="980" y="247" text-anchor="middle" fill="#8b949e">... N échanges</text>
+  <line x1="980" y1="258" x2="980" y2="278" stroke="#238636" stroke-width="1.5" marker-end="url(#ag)"/>
+  <text x="986" y="272" fill="#f85149" font-size="10">clear() / delete user</text>
+  <circle cx="980" cy="288" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="980" cy="288" r="6" fill="#f85149"/>
+  <text x="994" y="292" font-size="10" fill="#f85149">supprimée</text>
+
+  <!-- ══ LEGEND ══════════════════════════════════════════════════════════ -->
+  <rect x="20" y="360" width="1060" height="240" rx="3" fill="#161b22" stroke="#30363d"/>
+  <text x="40" y="380" font-size="12" font-weight="bold" fill="#c9d1d9">Légende et explications</text>
+  <!-- symbols -->
+  <circle cx="45" cy="402" r="10" fill="#3fb950"/>
+  <text x="62" y="406" fill="#c9d1d9" font-size="11">État initial (création de l'objet)</text>
+  <circle cx="250" cy="402" r="10" fill="none" stroke="#f85149" stroke-width="2"/>
+  <circle cx="250" cy="402" r="6" fill="#f85149"/>
+  <text x="267" y="406" fill="#c9d1d9" font-size="11">État final (objet supprimé ou archivé)</text>
+  <rect x="490" y="394" width="80" height="20" rx="2" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="530" y="408" text-anchor="middle" fill="#c9d1d9" font-size="10">état intermédiaire</text>
+  <text x="585" y="406" fill="#c9d1d9" font-size="11"> = rectangle d'état</text>
+  <text x="800" y="406" fill="#e3b341" font-size="11">texte sur flèche = nom de l'opération</text>
+  <!-- explanations -->
+  <text x="40" y="430" fill="#8b949e" font-size="11">UTILISATEUR : cycle de vie depuis l'inscription jusqu'à la suppression. Un admin peut être rétrogradé et redevenir user.</text>
+  <text x="40" y="448" fill="#8b949e" font-size="11">MESSAGE     : créé lors d'un envoi valide. Rejeté si non-membre (C1), type invalide (C2), ou contenu vulgaire (C3=profanity). Persisté = définitif.</text>
+  <text x="40" y="466" fill="#8b949e" font-size="11">FRIEND_REQUEST : commence pending. Soit acceptée (accepted) soit refusée (supprimée). L'état accepted peut être défait par remove().</text>
+  <text x="40" y="484" fill="#8b949e" font-size="11">NOVA_HISTORY  : chaque échange (user+reply) crée 2 lignes en DB. La boucle représente les échanges successifs. clear() ou suppression compte = état final.</text>
+  <text x="40" y="508" fill="#c9d1d9" font-size="11" font-weight="bold">Comment le CVO se construit à partir du MCTA :</text>
+  <text x="40" y="526" fill="#8b949e" font-size="11">1. Prendre chaque entité du MCD séparément.</text>
+  <text x="40" y="542" fill="#8b949e" font-size="11">2. Identifier les opérations du MCTA qui créent, modifient ou suppriment des occurrences de cette entité.</text>
+  <text x="40" y="558" fill="#8b949e" font-size="11">3. L'état avant et l'état après de chaque opération MCTA donnent les états du CVO.</text>
+  <text x="40" y="574" fill="#8b949e" font-size="11">4. Les flèches portent le nom de l'opération MCTA qui déclenche la transition.</text>
+  <text x="40" y="592" fill="#8b949e" font-size="11">Exemple : MCTA "ENREGISTRER MESSAGE" (état avant = message inexistant, état après = message persisté) → transition "valide" vers l'état "persisté en BD".</text>
 </svg>

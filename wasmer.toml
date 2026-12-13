@@ -1,0 +1,17 @@
+[package]
+name = "relay-chat"
+version = "1.0.0"
+description = "RELAY instant messaging app — native PHP OOP"
+
+[[command]]
+name = "run"
+module = "php/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["-t", "/app", "-S", "localhost:8080"]
+env = ["PHPRC=/config/"]
+
+[fs]
+"/app"    = "."
+"/config" = "config"

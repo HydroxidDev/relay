@@ -1,0 +1,23 @@
+---
+# RELAY — Wasmer Edge deployment config
+# Deploy with: wasmer deploy
+# Docs: https://docs.wasmer.io/edge/guides/php
+
+kind: wasmer.io/App.v0
+name: relay-chat
+package: .
+
+# PHP app — Wasmer serves the project root
+# index.php is the entry point
+
+capabilities:
+  instaboot:
+    requests:
+      - path: /
+
+scaling:
+  mode: single_concurrency
+
+# Wasmer auto-injects DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
+# when you create a managed database in the dashboard.
+# Add GIPHY_KEY and OPENROUTER_KEY as secrets in the dashboard.
