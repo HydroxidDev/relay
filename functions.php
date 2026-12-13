@@ -113,10 +113,14 @@ function getLang()
 function t($key, $params = [])
 {
     static $translations = null;
-    if ($translations === null) {
-        $lang = getLang();
+    static $loadedLang   = null;
+
+    $lang = getLang();
+    // Reload if the language changed (e.g. user switched language)
+    if ($translations === null || $loadedLang !== $lang) {
         $all  = require __DIR__ . '/translations.php';
         $translations = $all[$lang] ?? $all['fr'] ?? [];
+        $loadedLang   = $lang;
     }
     $value = $translations[$key] ?? $key;
     foreach ($params as $k => $v) {

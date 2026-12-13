@@ -416,16 +416,16 @@ class NovaHistory
         $stmt->execute([':uid' => $userId, ':role' => $role, ':content' => $content]);
     }
 
-    // Load the last N messages for a user (oldest first).
+    // Load the last $limit messages for a user, oldest first (for context window).
     public static function load($pdo, $userId, $limit = 20)
     {
         $sql  = "SELECT role, content FROM nova_history
-                 WHERE user_id = :uid ORDER BY created_at DESC LIMIT :lim";
+                 WHERE user_id = :uid ORDER BY id DESC LIMIT :lim";
         $stmt = $pdo->prepare($sql);
         $stmt->bindValue(':uid', $userId, PDO::PARAM_INT);
         $stmt->bindValue(':lim', $limit,  PDO::PARAM_INT);
         $stmt->execute();
-        // fetchAll returns newest-first; reverse to get chronological order
+        // Reverse so oldest exchange comes first (chronological for the API)
         return array_reverse($stmt->fetchAll());
     }
 

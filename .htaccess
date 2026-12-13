@@ -14,7 +14,13 @@ Options -Indexes
 
 # ── Protection des fichiers sensibles ──
 # Ces fichiers ne doivent JAMAIS être accessibles directement par un navigateur.
-<FilesMatch "^(config\.php|db\.php|classes\.php|functions\.php|translations\.php|navbar\.php)$">
+<FilesMatch "^(config\.php|db\.php|classes\.php|functions\.php|translations\.php|navbar\.php|\.env)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Also block .env pattern broadly
+<FilesMatch "^\.env">
     Order Allow,Deny
     Deny from all
 </FilesMatch>
